@@ -108,8 +108,8 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Look.BG);
-        // On the car, FloatNav's bar covers the left edge and the split-screen tab the right one.
-        root.setPadding(dp(wide ? 76 : 12), dp(8), dp(wide ? 64 : 12), 0);
+        // Just enough on the car to stay clear of the split-screen tab on the right edge.
+        root.setPadding(dp(wide ? 26 : 12), dp(8), dp(wide ? 26 : 12), 0);
         LinearLayout bar = new LinearLayout(this);
         String[] names = {"Gauges", "Power", "Car", "Codes", "Code history", "Maintenance", "Drives", "Help"};
         for (int i = 0; i < tabs.length; i++) {
