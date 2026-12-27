@@ -1,0 +1,16 @@
+# Build output
+/build/
+/dist/
+
+# Working screenshots; the published ones are in docs/
+/screenshots/
+
+# Signing keys: never publish
+/keystore/
+*.jks
+*.keystore
+
+# Holds a check recorded on a real car
+/test/ScanTest.java
+
+__pycache__/

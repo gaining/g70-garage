@@ -1,0 +1,32 @@
+[nemesis]
+version=1.2
+id=g70.obd
+name=G70 Garage
+type=application,service
+package-version=@VERSION@
+short-desc="Live gauges, warnings, trouble codes and maintenance."
+detailed-desc="Engine speed, temperatures, estimated wheel horsepower, warnings, trouble codes in plain words, maintenance and drives. No adapter needed. An ELM327 type Bluetooth OBD adapter adds boost, fuel trims and misfires. It only reads."
+changelog="@CHANGELOG@"
+os=*S5W_M*,*.0000.V*
+models=any
+preuninstall=scripts/preun.sh
+
+[app.0]
+kind=apk
+path=app/TroubleCodes.apk
+package=com.g70.obd
+component=com.g70.obd/.MainActivity
+
+[service.0]
+name=listen
+kind=sh
+path=svc/listen.sh
+uid=root
+mode=restart
+
+[service.1]
+name=feed
+kind=sh
+path=svc/feed.sh
+uid=root
+mode=restart
