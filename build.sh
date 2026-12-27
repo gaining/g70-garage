@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.5.4
-VERSION_CODE=14
-CHANGELOG="Dark and light button, wider pages, torque, gear"
+VERSION=3.5.5
+VERSION_CODE=15
+CHANGELOG="Full-width tabs, dark and light button, torque, gear"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}

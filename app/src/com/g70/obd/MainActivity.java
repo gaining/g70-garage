@@ -108,8 +108,11 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Look.BG);
-        // Just enough on the car to stay clear of the split-screen tab on the right edge.
-        root.setPadding(dp(wide ? 26 : 12), dp(8), dp(wide ? 26 : 12), 0);
+        // The bar goes from edge to edge. The rest stays just clear of the split-screen tab on the car's right edge.
+        int side = dp(wide ? 26 : 12);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(side, 0, side, 0);
         LinearLayout bar = new LinearLayout(this);
         String[] names = {"Gauges", "Power", "Car", "Codes", "Code history", "Maintenance", "Drives", "Help"};
         for (int i = 0; i < tabs.length; i++) {
@@ -118,8 +121,9 @@ public class MainActivity extends Activity {
             tabs[i].setSingleLine(true);
             bar.addView(tabs[i], new LinearLayout.LayoutParams(0, dp(54), 1));
         }
-        bar.setBackground(Look.bar());
         LinearLayout top = new LinearLayout(this);
+        top.setBackground(Look.bar());
+        top.setPadding(dp(8), 0, dp(8), 0);
         top.addView(bar, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         top.addView(button(Look.dark ? "Light" : "Dark", new View.OnClickListener() { @Override public void onClick(View v) {
             Look.choose(MainActivity.this, Look.dark ? Look.LIGHT : Look.DARK);
@@ -134,11 +138,12 @@ public class MainActivity extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(4), 0, dp(4), dp(16));
         scroll.addView(page);
-        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        body.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         gauges = gauges();
-        root.addView(gauges, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        body.addView(gauges, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         power = power();
-        root.addView(power, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        body.addView(power, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        root.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(root);
         show();
     }
