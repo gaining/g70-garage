@@ -81,6 +81,10 @@ public class LiveTest {
         l.weight = 1650; is("weight round trip", Live.parse(l.line()).weight, 1650);
         for (int g = 1; g <= 8; g++) for (int v = 12; v <= 180; v += 7) if (Gear.rpm(g, v) >= 700) for (double e : new double[] {0.97, 1, 1.03}) if (Gear.of(Gear.rpm(g, v) * e, v) != g) is("gear " + g + " at " + v + " x" + e, Gear.of(Gear.rpm(g, v) * e, v), g);
         is("no gear", Gear.of(650, 0) + " " + Gear.of(2500, 5) + " " + Gear.of(Double.NaN, 50) + " " + Gear.of(2000, Double.NaN) + " " + Gear.of(3500, 60), "0 0 0 0 0");
+        l = warm(); l.torque = 460; l.maxTorque = 480; l.roadTorque = 400; l.maxRoadTorque = 410; is("torque without an adapter", l.nm() + " " + l.maxNm(), "400.0 410.0"); l.hp = 200; Live tq = Live.parse(l.line()); is("torque with one", tq.nm() + " " + tq.maxNm() + " " + tq.maxRoadTorque, "460.0 480.0 410.0");
+        is("torque from the wheels", Math.round(Obd.torqueFrom(Obd.wheelHp(450, 4000), 4000)) + " " + Obd.torqueFrom(5, 700), "450 NaN");
+        rd = new Road(); double rt = 0; for (int ms = 0; ms <= 4000; ms += 100) rt = rd.step(60 + ms * 0.01, 0, 1900, ms, ms < 3000 ? 5000 : 4000); is("average revs across a shift", rd.rpm > 4300 && rd.rpm < 4700 && rt > 50, true);
+        is("crank", Math.round(Obd.crankHp(Obd.wheelHp(500, 5000))), Math.round(500 * 5000 / 7120.9));
         Gear box = new Gear(); String gears = ""; for (int ms = 0; ms <= 3000; ms += 100) { int g = box.step(ms < 1500 ? Gear.rpm(3, 60) : ms < 2000 ? 2500 : Gear.rpm(4, 60), 60, ms); if (!gears.endsWith("" + g)) gears += g; } is("a shift", gears, "03" + "04");
         System.out.println(n - bad + "/" + n + " passed"); if (bad > 0) System.exit(1);
     }

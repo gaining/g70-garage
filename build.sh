@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.5.0
-VERSION_CODE=10
-CHANGELOG="Estimated gear, and logs every drive for a week"
+VERSION=3.5.2
+VERSION_CODE=12
+CHANGELOG="Torque, crank hp, estimated gear, logs every drive"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}

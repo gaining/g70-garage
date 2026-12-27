@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
     private long stamp = -1;
     private Link link;
     private LinearLayout gauges, power;
-    private Dial rpm, oil, coolant, speed, boost, hp;
+    private Dial rpm, oil, coolant, speed, boost, hp, torque;
     private Trace boostTrace, hpTrace;
     private LinearLayout weight;
     private long boostAt;
@@ -365,11 +365,13 @@ public class MainActivity extends Activity {
         LinearLayout g = new LinearLayout(this), row = new LinearLayout(this), foot = new LinearLayout(this), words = new LinearLayout(this);
         g.setOrientation(LinearLayout.VERTICAL);
         boost = new Dial(this, "BOOST", "psi", -15, 25, 0, 26).decimals();
-        hp = new Dial(this, "WHEEL HP", "estimated", 0, 450, 0, 451);
+        hp = new Dial(this, "WHEEL HP", "estimated", 0, 450, 0, 451).also("Crank %.0f", Obd.crankHp(1));
+        torque = new Dial(this, "TORQUE", "Nm, estimated", 0, 700, 0, 701).also("%.0f lb-ft", 0.737562);
         boostTrace = new Trace(this, "Boost, last 30 seconds (psi)", -15, 25, 10);
         hpTrace = new Trace(this, "Wheel hp, last 30 seconds", 0, 450, 100);
         row.addView(boost, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
         row.addView(hp, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        row.addView(torque, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
         row.addView(boostTrace, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.5f));
         row.addView(hpTrace, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.5f));
         g.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -413,17 +415,22 @@ public class MainActivity extends Activity {
         if (on != (boost.getVisibility() == View.VISIBLE)) extras(on);
         boost.set(x.boost, x.maxBoost);
         hp.set(x.power(), x.maxPower());
+        torque.set(Double.isNaN(x.nm()) ? x.nm() : Math.max(0, x.nm()), x.maxNm());
         boostTrace.add(x.boost);
         hpTrace.add(x.power());
         String sim = x.sim ? "SIMULATED, not your car     " : "";
         boolean bad = false;
         for (int m : x.misfires) bad |= m >= Rules.MISFIRES;
         if (l == null) powerNote.setText("Waiting for the car's readings...");
-        else if (on) powerNote.setText(sim + (Double.isNaN(l.torque) ? "" : "Engine torque " + num(l.torque, "%.0f Nm") + "     ") + "Misfires this drive: " + misfires(l));
+        else if (on) powerNote.setText(sim + "Misfires this drive: " + misfires(l));
         else powerNote.setText(sim + "Worked out from how fast the car gains speed, at " + String.format(Locale.US, "%,d", x.weight) + " kg with people and fuel.");
         powerNote.setTextColor(bad ? Look.RED : l == null || x.sim ? Look.AMBER : Look.TEXT);
         powerMore.setText(on ? "Fuel trim " + num(x.trim1, "%+.0f%%") + " / " + num(x.trim2, "%+.0f%%") + "     Intake air " + num(x.intake, "%.0f °C") + "     Catalyst " + num(x.catalyst, "%.0f °C") + "     Fuel " + num(x.fuel, "%.0f%%")
                 : "An estimate for a flat road without wind: uphill reads low, downhill reads high.");
+    }
+
+    private static String crank(String wheel) {
+        try { return String.format(Locale.US, " / %.0f crank hp", Obd.crankHp(Double.parseDouble(wheel))); } catch (NumberFormatException e) { return ""; }
     }
 
     private static String num(double v, String f) { return Double.isNaN(v) ? "--" : String.format(Locale.US, f, v); }
@@ -610,7 +617,7 @@ public class MainActivity extends Activity {
             p.addView(text(k[0] + "     " + k[1] + " min     " + k[2] + " km", 19, Look.TEXT));
             p.addView(text("Top " + k[3] + " km/h,  " + k[4] + " RPM     Hottest: coolant " + k[5] + " °C, oil " + k[6] + " °C" + (k[7].equals("-") ? "" : "     0-100 in " + k[7] + " s")
                     + (k.length < 10 || k[8].equals("-") ? "" : "     Boost " + k[8] + " psi")
-                    + (k.length < 10 || k[9].equals("-") ? "" : "     About " + k[9] + " wheel hp"), 16, Look.DIM));
+                    + (k.length < 10 || k[9].equals("-") ? "" : "     About " + k[9] + " wheel hp" + crank(k[9])), 16, Look.DIM));
         }
     }
 

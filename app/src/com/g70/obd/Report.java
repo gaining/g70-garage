@@ -126,6 +126,7 @@ final class Report {
             range("Catalytic converter", Recorder.CATALYST, 0, " C");
             range("Charging voltage", 19, 1, " V");
             range("Estimated wheel horsepower (rough)", Recorder.HP, 0, " hp");
+            line("  For horsepower at the crank, divide by " + Obd.DRIVELINE + " (assumed 15% loss between engine and wheels).");
             if (adapter) line("Rich mixture under boost, and lambda up to 2 while coasting, are normal.");
             line("");
         }

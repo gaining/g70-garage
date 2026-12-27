@@ -13,6 +13,7 @@ final class Live {
     double topBoost = Double.NaN, topHp = Double.NaN;       // highest since the last reading; stays inside the feed
     double lambda1 = Double.NaN, lambda2 = Double.NaN, wanted = Double.NaN, timing = Double.NaN, volts = Double.NaN;     // only for recordings: stay inside the feed
     double roadHp = Double.NaN, maxRoadHp = Double.NaN;     // wheel horsepower worked out from the speed: needs no adapter
+    double maxTorque = Double.NaN, roadTorque = Double.NaN, maxRoadTorque = Double.NaN;     // Nm at the engine: the adapter's peak, and worked out from the speed
     int adapter = 0, weight = Road.WEIGHT;
     final int[] misfires = {-1, -1, -1, -1, -1, -1};        // this drive, cylinder 1 to 6
     int battery = -1, range = -1, fuelLow = -1, washer = -1, brakeFluid = -1;
@@ -32,12 +33,15 @@ final class Live {
     double power() { return Double.isNaN(hp) ? roadHp : hp; }
     double maxPower() { return Double.isNaN(hp) ? maxRoadHp : maxHp; }
 
+    double nm() { return Double.isNaN(hp) ? roadTorque : torque; }
+    double maxNm() { return Double.isNaN(hp) ? maxRoadTorque : maxTorque; }
+
     String line() {
         double[] d = {rpm, speed, pedal, brake, coolant, oil, odo, maxRpm, maxSpeed, maxCoolant, maxOil, best, outside,
-                boost, torque, hp, maxBoost, maxHp, long1, long2, trim1, trim2, fuel, catalyst, intake, roadHp, maxRoadHp};
+                boost, torque, hp, maxBoost, maxHp, long1, long2, trim1, trim2, fuel, catalyst, intake, roadHp, maxRoadHp, maxTorque, roadTorque, maxRoadTorque};
         int[] n = {battery, range, fuelLow, washer, brakeFluid, tires[0], tires[1], tires[2], tires[3], windows[0], windows[1], windows[2], windows[3],
                 adapter, misfires[0], misfires[1], misfires[2], misfires[3], misfires[4], misfires[5], weight};
-        StringBuilder b = new StringBuilder("L3 ").append(running ? 1 : 0).append(' ').append(sim ? 1 : 0);
+        StringBuilder b = new StringBuilder("L4 ").append(running ? 1 : 0).append(' ').append(sim ? 1 : 0);
         for (double x : d) b.append(' ').append(Double.isNaN(x) || Double.isInfinite(x) ? "-" : String.format(Locale.US, "%.2f", x));
         for (int x : n) b.append(' ').append(x);
         return b.toString();
@@ -46,19 +50,19 @@ final class Live {
     /** Null when the line is not a complete reading. */
     static Live parse(String s) {
         String[] p = s == null ? new String[0] : s.trim().split(" ");
-        if (p.length != 51 || !p[0].equals("L3")) return null;
+        if (p.length != 54 || !p[0].equals("L4")) return null;
         try {
             Live l = new Live();
             l.running = p[1].equals("1");
             l.sim = p[2].equals("1");
-            double[] d = new double[27];
-            for (int i = 0; i < 27; i++) d[i] = p[3 + i].equals("-") ? Double.NaN : Double.parseDouble(p[3 + i]);
+            double[] d = new double[30];
+            for (int i = 0; i < 30; i++) d[i] = p[3 + i].equals("-") ? Double.NaN : Double.parseDouble(p[3 + i]);
             l.rpm = d[0]; l.speed = d[1]; l.pedal = d[2]; l.brake = d[3]; l.coolant = d[4]; l.oil = d[5]; l.odo = d[6];
             l.maxRpm = d[7]; l.maxSpeed = d[8]; l.maxCoolant = d[9]; l.maxOil = d[10]; l.best = d[11]; l.outside = d[12];
             l.boost = d[13]; l.torque = d[14]; l.hp = d[15]; l.maxBoost = d[16]; l.maxHp = d[17]; l.long1 = d[18]; l.long2 = d[19];
-            l.trim1 = d[20]; l.trim2 = d[21]; l.fuel = d[22]; l.catalyst = d[23]; l.intake = d[24]; l.roadHp = d[25]; l.maxRoadHp = d[26];
+            l.trim1 = d[20]; l.trim2 = d[21]; l.fuel = d[22]; l.catalyst = d[23]; l.intake = d[24]; l.roadHp = d[25]; l.maxRoadHp = d[26]; l.maxTorque = d[27]; l.roadTorque = d[28]; l.maxRoadTorque = d[29];
             int[] n = new int[21];
-            for (int i = 0; i < 21; i++) n[i] = Integer.parseInt(p[30 + i]);
+            for (int i = 0; i < 21; i++) n[i] = Integer.parseInt(p[33 + i]);
             l.battery = n[0]; l.range = n[1]; l.fuelLow = n[2]; l.washer = n[3]; l.brakeFluid = n[4];
             System.arraycopy(n, 5, l.tires, 0, 4);
             System.arraycopy(n, 9, l.windows, 0, 4);

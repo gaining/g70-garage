@@ -333,7 +333,8 @@ public final class Feed {
             synchronized (help) { recording = recorder != null; asked = recording && !auto; }
             if (elm != null) elm.fill(l, now, useAdapter, clients.get() > 0 || asked, recording);
             l.weight = weight;
-            l.roadHp = l.running ? road.step(l.speed, l.brake, weight, now) : Double.NaN;
+            l.roadHp = l.running ? road.step(l.speed, l.brake, weight, now, l.rpm) : Double.NaN;
+            if (!Double.isNaN(l.roadHp)) l.roadTorque = Obd.torqueFrom(l.roadHp, road.rpm);
             if (!Double.isNaN(l.odo)) odo = l.odo;
             if (l.running) {
                 if (!driving) { driving = true; began = clock(); trip.start(now); saveAt = now + 60000; dayDone = false; }

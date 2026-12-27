@@ -30,7 +30,7 @@ An AI can be wrong. Ask a mechanic before paying for expensive repairs.
 ## What else you get
 
 - **Live gauges:** engine speed, road speed, oil and coolant temperature, with peaks. Also the gear, estimated from engine and road speed (8-speed G70 3.3T only).
-- **Power page:** estimated wheel horsepower. With an adapter, also boost, torque, fuel trims and misfires per cylinder.
+- **Power page:** estimated horsepower at the wheels and at the crank, and torque in Nm and lb-ft. With an adapter, also boost, fuel trims and misfires per cylinder.
 - **Warnings over any app:** overheating, revving on cold oil, low brake fluid, tire pressure and more.
 - **Trouble codes in plain words:** what the code means and what to check first. The app picks up the check the car runs by itself when the engine starts.
 - **Car, maintenance and drives:** battery, fluids and tires, reminders by distance and date, and a summary of each drive.
@@ -38,7 +38,7 @@ An AI can be wrong. Ask a mechanic before paying for expensive repairs.
 - **Light and dark:** follows the head unit, in the style of the NEMESIS app.
 
 ![Live gauges](docs/gauges.png)
-![Boost and estimated wheel horsepower](docs/power.png)
+![Boost, estimated horsepower and torque](docs/power.png)
 
 Screenshots use simulated data.
 
@@ -47,7 +47,7 @@ Screenshots use simulated data.
 | | Head unit only | With an ELM327 type Bluetooth adapter |
 |---|---|---|
 | Engine speed, road speed, oil, coolant | Yes | Yes |
-| Estimated wheel horsepower | Yes, from how fast the car gains speed | Yes, from engine torque |
+| Estimated wheel and crank horsepower, torque | Yes, from how fast the car gains speed | Yes, from engine torque |
 | Trouble codes, warnings, maintenance, drives, logs | Yes | Yes |
 | Boost, fuel trims, misfires, catalyst temperature | No | Yes |
 
@@ -70,7 +70,7 @@ NEMESIS lets you install it on other Gen5W cars, but nobody has tested that yet.
 ## Good to know
 
 - **It only reads.** It never clears codes or changes anything in the car.
-- **Horsepower is an estimate,** not a dyno result. Hills, wind and weight change it.
+- **Horsepower is an estimate,** not a dyno result. Hills, wind and weight change it. Wheel and crank figures assume 15% is lost between them.
 - **No code found does not mean nothing is wrong.** Airbags are not part of the check, and a warning light on the dash always counts.
 - **Finding an adapter** by searching did not finish on the test car. This is a known problem.
 

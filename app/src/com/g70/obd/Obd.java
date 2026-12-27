@@ -80,6 +80,12 @@ final class Obd {
     /** Torque at the crankshaft in Nm: what the engine makes, less its own friction. */
     static double torque(double actual, double friction, double reference) { return (actual - friction) * reference / 100; }
 
+    /** The engine's own horsepower that belongs to a figure at the wheels. */
+    static double crankHp(double wheel) { return wheel / DRIVELINE; }
+
+    /** The engine torque in Nm that belongs to a figure at the wheels. None near idle, where it would mean nothing. */
+    static double torqueFrom(double wheel, double rpm) { return rpm >= 1000 ? crankHp(wheel) * 7120.9 / rpm : Double.NaN; }
+
     /** Estimated horsepower at the wheels. Zero while the car pushes the engine. */
     static double wheelHp(double nm, double rpm) { return Double.isNaN(nm) || Double.isNaN(rpm) ? Double.NaN : Math.max(0, nm * rpm / 7120.9 * DRIVELINE); }
 }

@@ -7,14 +7,14 @@ final class Trip {
     private long start, last, moving = -1;
     private double odo0 = Double.NaN, odo1 = Double.NaN, prevSpeed = Double.NaN;
     private long prevAt;
-    double maxRpm = Double.NaN, maxSpeed = Double.NaN, maxCoolant = Double.NaN, maxOil = Double.NaN, best = Double.NaN, maxBoost = Double.NaN, maxHp = Double.NaN, maxRoadHp = Double.NaN;
+    double maxRpm = Double.NaN, maxSpeed = Double.NaN, maxCoolant = Double.NaN, maxOil = Double.NaN, best = Double.NaN, maxBoost = Double.NaN, maxHp = Double.NaN, maxRoadHp = Double.NaN, maxTorque = Double.NaN, maxRoadTorque = Double.NaN;
 
     private static double max(double a, double b) { return Double.isNaN(a) ? b : Double.isNaN(b) ? a : Math.max(a, b); }
 
     void start(long now) {
         start = last = now;
         moving = -1;
-        odo0 = odo1 = prevSpeed = maxRpm = maxSpeed = maxCoolant = maxOil = best = maxBoost = maxHp = maxRoadHp = Double.NaN;
+        odo0 = odo1 = prevSpeed = maxRpm = maxSpeed = maxCoolant = maxOil = best = maxBoost = maxHp = maxRoadHp = maxTorque = maxRoadTorque = Double.NaN;
     }
 
     void step(Live l, long now) {
@@ -22,7 +22,7 @@ final class Trip {
         if (Double.isNaN(odo0)) odo0 = l.odo;
         if (!Double.isNaN(l.odo)) odo1 = l.odo;
         maxRpm = max(maxRpm, l.rpm); maxSpeed = max(maxSpeed, l.speed); maxCoolant = max(maxCoolant, l.coolant); maxOil = max(maxOil, l.oil);
-        maxBoost = max(maxBoost, l.topBoost); maxHp = max(maxHp, l.topHp); maxRoadHp = max(maxRoadHp, l.roadHp);
+        maxBoost = max(maxBoost, l.topBoost); maxHp = max(maxHp, l.topHp); maxRoadHp = max(maxRoadHp, l.roadHp); maxTorque = max(maxTorque, l.torque); maxRoadTorque = max(maxRoadTorque, l.roadTorque);
         if (!Double.isNaN(l.speed)) {
             boolean gap = now - prevAt > 1500;              // too few readings to time anything
             if (l.speed < 1) moving = now;                  // the last moment it stood still
@@ -35,7 +35,7 @@ final class Trip {
             prevSpeed = l.speed;
             prevAt = now;
         }
-        l.maxRpm = maxRpm; l.maxSpeed = maxSpeed; l.maxCoolant = maxCoolant; l.maxOil = maxOil; l.best = best; l.maxBoost = maxBoost; l.maxHp = maxHp; l.maxRoadHp = maxRoadHp;
+        l.maxRpm = maxRpm; l.maxSpeed = maxSpeed; l.maxCoolant = maxCoolant; l.maxOil = maxOil; l.best = best; l.maxBoost = maxBoost; l.maxHp = maxHp; l.maxRoadHp = maxRoadHp; l.maxTorque = maxTorque; l.maxRoadTorque = maxRoadTorque;
     }
 
     double km() { return Double.isNaN(odo0) || Double.isNaN(odo1) ? 0 : odo1 - odo0; }
