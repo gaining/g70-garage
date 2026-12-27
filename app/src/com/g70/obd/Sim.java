@@ -13,7 +13,9 @@ final class Sim implements Source {
         l.sim = true;
         l.running = t > 3 && t < 150;
         l.speed = c < 15 ? 0 : c < 30 ? Math.floor((c - 15) * 8) : c < 45 ? 120 : (60 - c) * 8;
-        l.rpm = !l.running ? 0 : c < 15 ? 632 + 5 * Math.sin(t * 9) : 1500 + (l.speed * 95) % 4500;
+        int g = 1;
+        while (g < 8 && Gear.rpm(g, l.speed) > (c < 30 ? 5800 : 2600)) g++;
+        l.rpm = !l.running ? 0 : c < 15 ? 632 + 5 * Math.sin(t * 9) : Math.max(900, Gear.rpm(g, l.speed));
         l.pedal = c >= 15 && c < 30 ? 65 : c < 45 && c >= 30 ? 14 : 0;
         l.brake = c >= 45 ? 24 : 0;
         l.coolant = Math.min(118, 60 + t); l.oil = Math.min(96, 40 + t * 0.7);

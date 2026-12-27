@@ -29,7 +29,7 @@ An AI can be wrong. Ask a mechanic before paying for expensive repairs.
 
 ## What else you get
 
-- **Live gauges:** engine speed, road speed, oil and coolant temperature, with peaks.
+- **Live gauges:** engine speed, road speed, oil and coolant temperature, with peaks. Also the gear, estimated from engine and road speed (8-speed G70 3.3T only).
 - **Power page:** estimated wheel horsepower. With an adapter, also boost, torque, fuel trims and misfires per cylinder.
 - **Warnings over any app:** overheating, revving on cold oil, low brake fluid, tire pressure and more.
 - **Trouble codes in plain words:** what the code means and what to check first. The app picks up the check the car runs by itself when the engine starts.

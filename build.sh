@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.4.0
-VERSION_CODE=9
-CHANGELOG="Logs every drive for a week, NEMESIS look, tabs"
+VERSION=3.5.0
+VERSION_CODE=10
+CHANGELOG="Estimated gear, and logs every drive for a week"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}

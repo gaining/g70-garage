@@ -428,17 +428,20 @@ public class MainActivity extends Activity {
 
     private static String num(double v, String f) { return Double.isNaN(v) ? "--" : String.format(Locale.US, f, v); }
 
+    private final Gear gear = new Gear();
+
     /** Ten times a second while the app is on screen. */
     private final Runnable live = new Runnable() {
         @Override public void run() {
             Live l = link.latest;
             searchItself(l);
+            int g = l == null || !l.running ? gear.step(0, 0, android.os.SystemClock.elapsedRealtime()) : gear.step(l.rpm, l.speed, android.os.SystemClock.elapsedRealtime());
             if (tab == GAUGES) {
                 Live x = l == null ? new Live() : l;
                 rpm.set(x.rpm, x.maxRpm); oil.set(x.oil, x.maxOil); coolant.set(x.coolant, x.maxCoolant); speed.set(x.speed, x.maxSpeed);
                 note.setTextColor(l == null || l.sim ? Look.AMBER : Look.DIM);
                 note.setText(l == null ? "Waiting for the car's readings..." : (l.sim ? "SIMULATED, not your car     " : l.running ? "" : "Engine off     ")
-                        + "Pedal " + num(l.pedal, "%.0f") + "%     Brake " + num(l.brake, "%.0f") + "     0-100 km/h this drive: " + (Double.isNaN(l.best) ? "--" : num(l.best, "%.1f s")));
+                        + "Gear (estimated) " + (g == 0 ? "--" : "" + g) + "     Pedal " + num(l.pedal, "%.0f") + "%     Brake " + num(l.brake, "%.0f") + "     0-100 km/h this drive: " + (Double.isNaN(l.best) ? "--" : num(l.best, "%.1f s")));
             } else if (tab == POWER) livePower(l);
             else if (tab == HELP) liveHelp(l);
             else if (tab == CAR && android.os.SystemClock.elapsedRealtime() - rebuilt > 2000 && (!statusText(l).equals(shownStatus) || !adapterText(l).equals(shownAdapter))) { int y = scroll.getScrollY(); show(); scroll.scrollTo(0, y); }

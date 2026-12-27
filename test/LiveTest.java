@@ -79,6 +79,9 @@ public class LiveTest {
         rd = new Road(); for (int i = 0; i < 40; i++) top = rd.step(20 + i * 4, 0, 1900, i * 1000); is("once a second is too slow", top, Double.NaN);
         l = warm(); l.roadHp = 210; l.maxRoadHp = 250; is("without an adapter", l.power() + " " + l.maxPower(), "210.0 250.0"); l.hp = 280; l.maxHp = 300; is("with one", l.power() + " " + l.maxPower(), "280.0 300.0");
         l.weight = 1650; is("weight round trip", Live.parse(l.line()).weight, 1650);
+        for (int g = 1; g <= 8; g++) for (int v = 12; v <= 180; v += 7) if (Gear.rpm(g, v) >= 700) for (double e : new double[] {0.97, 1, 1.03}) if (Gear.of(Gear.rpm(g, v) * e, v) != g) is("gear " + g + " at " + v + " x" + e, Gear.of(Gear.rpm(g, v) * e, v), g);
+        is("no gear", Gear.of(650, 0) + " " + Gear.of(2500, 5) + " " + Gear.of(Double.NaN, 50) + " " + Gear.of(2000, Double.NaN) + " " + Gear.of(3500, 60), "0 0 0 0 0");
+        Gear box = new Gear(); String gears = ""; for (int ms = 0; ms <= 3000; ms += 100) { int g = box.step(ms < 1500 ? Gear.rpm(3, 60) : ms < 2000 ? 2500 : Gear.rpm(4, 60), 60, ms); if (!gears.endsWith("" + g)) gears += g; } is("a shift", gears, "03" + "04");
         System.out.println(n - bad + "/" + n + " passed"); if (bad > 0) System.exit(1);
     }
 }
