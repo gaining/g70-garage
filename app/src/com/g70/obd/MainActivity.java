@@ -119,7 +119,13 @@ public class MainActivity extends Activity {
             bar.addView(tabs[i], new LinearLayout.LayoutParams(0, dp(54), 1));
         }
         bar.setBackground(Look.bar());
-        root.addView(bar);
+        LinearLayout top = new LinearLayout(this);
+        top.addView(bar, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        top.addView(button(Look.dark ? "Light" : "Dark", new View.OnClickListener() { @Override public void onClick(View v) {
+            Look.choose(MainActivity.this, Look.dark ? Look.LIGHT : Look.DARK);
+            recreate();
+        } }), new LinearLayout.LayoutParams(dp(96), dp(54)));
+        root.addView(top);
         View edge = new View(this);
         edge.setBackgroundColor(Look.BAR_EDGE);
         root.addView(edge, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
@@ -179,6 +185,7 @@ public class MainActivity extends Activity {
     /** Looks for new lines every two seconds: a check takes about 15 seconds after the engine starts. */
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
+            if (sending == null && Look.wantsDark(MainActivity.this, getResources().getConfiguration()) != Look.dark) { recreate(); return; }     // it became evening or morning
             File f = new File(DIR, "scan.log");
             long now = f.lastModified() * 31 + f.length();
             if (now != stamp) {
@@ -530,7 +537,7 @@ public class MainActivity extends Activity {
         final boolean quiet = new File(DIR, "quiet").exists();
         add(button(quiet ? "Pop-up warnings: only urgent ones" : "Pop-up warnings: on", new View.OnClickListener() { @Override public void onClick(View v) { send(quiet ? "quiet off" : "quiet on"); } }));
         final int look = Look.choice(this);
-        add(button("Colours: " + (look == Look.LIGHT ? "light" : look == Look.DARK ? "dark" : "automatic, like NEMESIS"), new View.OnClickListener() { @Override public void onClick(View v) {
+        add(button("Colours: " + (look == Look.LIGHT ? "light" : look == Look.DARK ? "dark" : "automatic, dark in the evening"), new View.OnClickListener() { @Override public void onClick(View v) {
             Look.choose(MainActivity.this, (look + 1) % 3);
             if (Look.wantsDark(MainActivity.this, getResources().getConfiguration()) != Look.dark) recreate(); else redraw();
         } }));

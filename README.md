@@ -35,7 +35,7 @@ An AI can be wrong. Ask a mechanic before paying for expensive repairs.
 - **Trouble codes in plain words:** what the code means and what to check first. The app picks up the check the car runs by itself when the engine starts.
 - **Car, maintenance and drives:** battery, fluids and tires, reminders by distance and date, and a summary of each drive.
 - **Logs every drive:** kept for 7 days, then deleted. Save them all to a USB drive with one button.
-- **Light and dark:** follows the head unit, in the style of the NEMESIS app.
+- **Light and dark:** one button switches, or leave it on automatic: dark in the evening or when the head unit says night.
 
 ![Live gauges](docs/gauges.png)
 ![Boost, estimated horsepower and torque](docs/power.png)

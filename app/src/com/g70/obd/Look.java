@@ -9,7 +9,8 @@ import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 
-/** Colours that match the NEMESIS app, light and dark. Like that app it follows the head unit's day and night, unless the owner chose one. */
+/** Colours that match the NEMESIS app, light and dark. Automatic is dark when the head unit says night, and also in the
+ * evening by the clock, because some head units always say day. */
 final class Look {
     static final int AUTO = 0, LIGHT = 1, DARK = 2;
     static int BG, EDGE, TEXT, DIM, ACCENT, RED, AMBER, GREEN, TRACK, HOT, COLD, BAR_TOP, BAR_BOTTOM, BAR_EDGE, BTN_TOP, BTN_BOTTOM, BTN_EDGE, CARD_TOP, CARD_BOTTOM, CARD_EDGE, PRESS;
@@ -18,11 +19,12 @@ final class Look {
     static int choice(Context c) { return c.getSharedPreferences("look", Context.MODE_PRIVATE).getInt("choice", AUTO); }
     static void choose(Context c, int n) { c.getSharedPreferences("look", Context.MODE_PRIVATE).edit().putInt("choice", n).commit(); }
 
-    /** The same test Android uses to pick the NEMESIS app's colours: light only when the system says it is not night. */
     static boolean wantsDark(Context c, Configuration f) {
         int n = choice(c);
-        return n == AUTO ? (f.uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_NO : n == DARK;
+        return n == AUTO ? (f.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES || evening(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) : n == DARK;
     }
+
+    static boolean evening(int hour) { return hour >= 18 || hour < 7; }
 
     static void use(boolean night) {
         dark = night;
