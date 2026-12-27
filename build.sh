@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.5.6
-VERSION_CODE=16
-CHANGELOG="Show speed in mph and temperatures in Fahrenheit too"
+VERSION=3.6.0
+VERSION_CODE=17
+CHANGELOG="Settings page: metric or imperial units, and theme"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}

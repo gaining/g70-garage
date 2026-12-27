@@ -16,16 +16,36 @@ final class Look {
     static int BG, EDGE, TEXT, DIM, ACCENT, RED, AMBER, GREEN, TRACK, HOT, COLD, BAR_TOP, BAR_BOTTOM, BAR_EDGE, BTN_TOP, BTN_BOTTOM, BTN_EDGE, CARD_TOP, CARD_BOTTOM, CARD_EDGE, PRESS;
     static boolean dark;
 
-    static int choice(Context c) { return c.getSharedPreferences("look", Context.MODE_PRIVATE).getInt("choice", AUTO); }
-    static void choose(Context c, int n) { c.getSharedPreferences("look", Context.MODE_PRIVATE).edit().putInt("choice", n).commit(); }
+    static boolean imperial;
+    private static int choice = AUTO;
 
-    /** Whether "mph" or "fahrenheit" is shown too. */
-    static boolean also(Context c, String unit) { return c.getSharedPreferences("look", Context.MODE_PRIVATE).getBoolean(unit, false); }
-    static void also(Context c, String unit, boolean on) { c.getSharedPreferences("look", Context.MODE_PRIVATE).edit().putBoolean(unit, on).commit(); }
-    static String units(Context c, String s) { return Units.add(s, also(c, "mph"), also(c, "fahrenheit")); }
+    /** An app update clears the app's own settings, so the feed keeps a copy with the history. */
+    static void load(Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences("look", Context.MODE_PRIVATE);
+        String units = "", theme = "";
+        try {
+            java.util.List<String> l = Feed.lines(new java.io.File(Feed.DIR, "look.txt"));
+            String[] k = l.isEmpty() ? new String[0] : l.get(0).split(" ");
+            if (k.length == 2) { units = k[0]; theme = k[1]; }
+        } catch (java.io.IOException e) { /* never saved */ }
+        imperial = p.getBoolean("imperial", units.equals("imperial"));
+        choice = p.getInt("choice", theme.equals("1") ? LIGHT : theme.equals("2") ? DARK : AUTO);
+    }
+
+    static int choice() { return choice; }
+
+    /** Saves both settings; returns the command that has the feed keep its copy. */
+    static String choose(Context c, boolean us, int theme) {
+        imperial = us;
+        choice = theme;
+        c.getSharedPreferences("look", Context.MODE_PRIVATE).edit().putBoolean("imperial", us).putInt("choice", theme).commit();
+        return "look " + (us ? "imperial " : "metric ") + theme;
+    }
+
+    static String units(String s) { return imperial ? Units.imperial(s) : s; }
 
     static boolean wantsDark(Context c, Configuration f) {
-        int n = choice(c);
+        int n = choice;
         return n == AUTO ? (f.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES || evening(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) : n == DARK;
     }
 

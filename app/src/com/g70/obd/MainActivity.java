@@ -26,13 +26,13 @@ import java.util.Locale;
 /** The screens. Readings come from the feed service, everything else from the files the two services write. */
 public class MainActivity extends Activity {
     private static final File DIR = new File("/data/nemesis/g70-obd");
-    private static final int GAUGES = 0, POWER = 1, CAR = 2, LATEST = 3, HISTORY = 4, CARE = 5, TRIPS = 6, HELP = 7, MAX_HISTORY = 60;
+    private static final int GAUGES = 0, POWER = 1, CAR = 2, CODES = 3, CARE = 4, TRIPS = 5, HELP = 6, SETTINGS = 7, MAX_HISTORY = 60;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Dtc dtc;
     private LinearLayout page;
     private ScrollView scroll;
-    private final Button[] tabs = new Button[8];
+    private final Button[] tabs = new Button[7];
     private int tab = GAUGES;
     private boolean example;
     private Scan picked;                // an earlier check opened from the history
@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     private long stamp = -1;
     private Link link;
     private LinearLayout gauges, power;
+    private Button settings;
     private Dial rpm, oil, coolant, speed, boost, hp, torque;
     private Trace boostTrace, hpTrace;
     private LinearLayout weight;
@@ -56,7 +57,7 @@ public class MainActivity extends Activity {
 
     private TextView text(String s, float sp, int color) {
         TextView t = new TextView(this);
-        t.setText(Look.units(this, s));
+        t.setText(Look.units(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         return t;
@@ -97,6 +98,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Look.load(this);
         Look.use(Look.wantsDark(this, getResources().getConfiguration()));
         if (state != null) tab = state.getInt("tab", GAUGES);
         try {
@@ -114,7 +116,7 @@ public class MainActivity extends Activity {
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(side, 0, side, 0);
         LinearLayout bar = new LinearLayout(this);
-        String[] names = {"Gauges", "Power", "Car", "Codes", "Code history", "Maintenance", "Drives", "Help"};
+        String[] names = {"Gauges", "Power", "Car", "DTC codes", "Maintenance", "Drives", "Help"};
         for (int i = 0; i < tabs.length; i++) {
             final int n = i;
             tabs[i] = button(names[i], new View.OnClickListener() { @Override public void onClick(View v) { open(n, null, false); } });
@@ -125,10 +127,9 @@ public class MainActivity extends Activity {
         top.setBackground(Look.bar());
         top.setPadding(dp(8), 0, dp(8), 0);
         top.addView(bar, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        top.addView(button(Look.dark ? "Light" : "Dark", new View.OnClickListener() { @Override public void onClick(View v) {
-            Look.choose(MainActivity.this, Look.dark ? Look.LIGHT : Look.DARK);
-            recreate();
-        } }), new LinearLayout.LayoutParams(dp(96), dp(54)));
+        settings = button("Settings", new View.OnClickListener() { @Override public void onClick(View v) { open(SETTINGS, null, false); } });
+        settings.setPadding(0, 0, 0, 0);
+        top.addView(settings, new LinearLayout.LayoutParams(dp(112), dp(54)));
         root.addView(top);
         View edge = new View(this);
         edge.setBackgroundColor(Look.BAR_EDGE);
@@ -182,8 +183,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (share != null || sending != null) { endShare(); redraw(); }
-        else if (example) open(LATEST, null, false);
-        else if (picked != null) open(HISTORY, null, false);
+        else if (example || picked != null) open(CODES, null, false);
         else super.onBackPressed();
     }
 
@@ -196,7 +196,7 @@ public class MainActivity extends Activity {
             if (now != stamp) {
                 stamp = now;
                 load();
-                if (!example && picked == null && (tab == LATEST || tab == HISTORY)) show();
+                if (!example && picked == null && tab == CODES) redraw();
             }
             ui.postDelayed(this, 2000);
         }
@@ -234,6 +234,7 @@ public class MainActivity extends Activity {
 
     private void show() {
         for (int i = 0; i < tabs.length; i++) { tabs[i].setTextColor(i == tab ? Look.ACCENT : Look.DIM); tabs[i].setBackground(Look.tab(i == tab, getResources().getDisplayMetrics().density)); tabs[i].setPadding(0, 0, 0, 0); }     // a background brings its own padding
+        settings.setTextColor(tab == SETTINGS ? Look.ACCENT : Look.TEXT);
         page.removeAllViews();
         gauges.setVisibility(tab == GAUGES ? View.VISIBLE : View.GONE);
         power.setVisibility(tab == POWER ? View.VISIBLE : View.GONE);
@@ -243,6 +244,7 @@ public class MainActivity extends Activity {
         if (tab == CARE) { care(); return; }
         if (tab == TRIPS) { trips(); return; }
         if (tab == HELP) { help(); return; }
+        if (tab == SETTINGS) { settings(); return; }
         if (example) {
             line("EXAMPLE: made-up codes, not your car", 18, Look.AMBER);
             check(Scan.example().get(0), false);
@@ -254,41 +256,57 @@ public class MainActivity extends Activity {
             line("No check recorded yet", 22, Look.TEXT);
             line("The car checks itself when you start the engine. Leave the head unit on for a minute after starting, then look here.", 17, Look.DIM);
             exampleButton();
-        } else if (tab == LATEST) {
+        } else {
             check(scans.get(0), true);
+            history();
             exampleButton();
-        } else history();
+        }
+    }
+
+    private Dial heat(String name, double max, double cold, double hot) {
+        return Look.imperial ? new Dial(this, name, "°F", 32, Units.fahrenheit(max), Units.fahrenheit(cold), Units.fahrenheit(hot)) : new Dial(this, name, "°C", 0, max, cold, hot);
+    }
+
+    private static double degrees(double c) { return Look.imperial ? Units.fahrenheit(c) : c; }
+
+    private void settings() {
+        choices("Units", new String[] {"Metric", "Imperial"}, Look.imperial ? 1 : 0, true);
+        choices("Theme", new String[] {"Automatic", "Light", "Dark"}, Look.choice(), false);
+    }
+
+    private void choices(String name, String[] all, int now, final boolean units) {
+        LinearLayout p = panel(), r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.addView(text(name, 20, Look.TEXT), new LinearLayout.LayoutParams(dp(180), ViewGroup.LayoutParams.WRAP_CONTENT));
+        for (int i = 0; i < all.length; i++) {
+            final int n = i;
+            Button b = button((i == now ? "✓  " : "") + all[i], new View.OnClickListener() { @Override public void onClick(View v) {
+                Link.send(Look.choose(MainActivity.this, units ? n == 1 : Look.imperial, units ? Look.choice() : n), ui, new Link.Answer() { @Override public void got(String a) { } });
+                recreate();
+            } });
+            if (i == now) b.setTextColor(Look.ACCENT);
+            r.addView(b, new LinearLayout.LayoutParams(dp(180), dp(58)));
+        }
+        p.addView(r);
     }
 
     private LinearLayout gauges() {
         LinearLayout g = new LinearLayout(this), row = new LinearLayout(this);
         g.setOrientation(LinearLayout.VERTICAL);
-        oil = new Dial(this, "OIL", "°C", 0, 160, Rules.OIL_COLD, Rules.OIL_WARN);
+        boolean us = Look.imperial;
+        oil = heat("OIL", 160, Rules.OIL_COLD, Rules.OIL_WARN);
         rpm = new Dial(this, "ENGINE", "RPM", 0, 7000, 0, 6500);
-        speed = new Dial(this, "SPEED", "km/h", 0, 280, 0, 281);
-        coolant = new Dial(this, "COOLANT", "°C", 0, 140, 70, Rules.COOLANT_WARN);
-        if (Look.also(this, "mph")) speed.also("%.0f mph", Units.MPH);
-        if (Look.also(this, "fahrenheit")) { oil.fahrenheit(); coolant.fahrenheit(); }
+        speed = us ? new Dial(this, "SPEED", "mph", 0, 180, 0, 181) : new Dial(this, "SPEED", "km/h", 0, 280, 0, 281);
+        coolant = heat("COOLANT", 140, 70, Rules.COOLANT_WARN);
         Dial[] d = {oil, rpm, speed, coolant};
         float[] w = {1, 1.35f, 1.35f, 1};
         for (int i = 0; i < 4; i++) row.addView(d[i], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, w[i]));
         g.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         note = text("", 18, Look.DIM);
         note.setGravity(Gravity.CENTER);
-        LinearLayout under = new LinearLayout(this);
-        under.setGravity(Gravity.CENTER_VERTICAL);
-        under.setPadding(0, 0, 0, dp(6));
-        under.addView(note, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        under.addView(also("mph", "mph"));
-        under.addView(also("fahrenheit", "°F"));
-        g.addView(under);
+        note.setPadding(0, dp(4), 0, dp(10));
+        g.addView(note);
         return g;
-    }
-
-    /** Turns a second unit on or off everywhere. */
-    private Button also(final String unit, String name) {
-        final boolean on = Look.also(this, unit);
-        return button((on ? "Hide " : "Show ") + name, new View.OnClickListener() { @Override public void onClick(View v) { Look.also(MainActivity.this, unit, !on); recreate(); } });
     }
 
     private static boolean chosen() { return new File(DIR, Elm.FILE).exists(); }
@@ -391,7 +409,7 @@ public class MainActivity extends Activity {
         g.setOrientation(LinearLayout.VERTICAL);
         boost = new Dial(this, "BOOST", "psi", -15, 25, 0, 26).decimals();
         hp = new Dial(this, "WHEEL HP", "estimated", 0, 450, 0, 451).also("Crank %.0f", Obd.crankHp(1));
-        torque = new Dial(this, "TORQUE", "Nm, estimated", 0, 700, 0, 701).also("%.0f lb-ft", 0.737562);
+        torque = Look.imperial ? new Dial(this, "TORQUE", "lb-ft, estimated", 0, 520, 0, 521) : new Dial(this, "TORQUE", "Nm, estimated", 0, 700, 0, 701);
         boostTrace = new Trace(this, "Boost, last 30 seconds (psi)", -15, 25, 10);
         hpTrace = new Trace(this, "Wheel hp, last 30 seconds", 0, 450, 100);
         row.addView(boost, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
@@ -409,8 +427,8 @@ public class MainActivity extends Activity {
         foot.setPadding(dp(8), dp(4), 0, dp(8));
         foot.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         weight = new LinearLayout(this);
-        weight.addView(button("-50 kg", sends("weight -50")));
-        weight.addView(button("+50 kg", sends("weight 50")));
+        weight.addView(button(Look.imperial ? "-110 lb" : "-50 kg", sends("weight -50")));
+        weight.addView(button(Look.imperial ? "+110 lb" : "+50 kg", sends("weight 50")));
         foot.addView(weight);
         g.addView(foot);
         extras(false);
@@ -440,7 +458,8 @@ public class MainActivity extends Activity {
         if (on != (boost.getVisibility() == View.VISIBLE)) extras(on);
         boost.set(x.boost, x.maxBoost);
         hp.set(x.power(), x.maxPower());
-        torque.set(Double.isNaN(x.nm()) ? x.nm() : Math.max(0, x.nm()), x.maxNm());
+        double t = Look.imperial ? Units.LBFT : 1;
+        torque.set(Double.isNaN(x.nm()) ? x.nm() : Math.max(0, x.nm()) * t, x.maxNm() * t);
         boostTrace.add(x.boost);
         hpTrace.add(x.power());
         String sim = x.sim ? "SIMULATED, not your car     " : "";
@@ -448,9 +467,9 @@ public class MainActivity extends Activity {
         for (int m : x.misfires) bad |= m >= Rules.MISFIRES;
         if (l == null) powerNote.setText("Waiting for the car's readings...");
         else if (on) powerNote.setText(sim + "Misfires this drive: " + misfires(l));
-        else powerNote.setText(sim + "Worked out from how fast the car gains speed, at " + String.format(Locale.US, "%,d", x.weight) + " kg with people and fuel.");
+        else powerNote.setText(sim + Look.units("Worked out from how fast the car gains speed, at " + String.format(Locale.US, "%,d", x.weight) + " kg with people and fuel."));
         powerNote.setTextColor(bad ? Look.RED : l == null || x.sim ? Look.AMBER : Look.TEXT);
-        powerMore.setText(Look.units(this, on ? "Fuel trim " + num(x.trim1, "%+.0f%%") + " / " + num(x.trim2, "%+.0f%%") + "     Intake air " + num(x.intake, "%.0f °C") + "     Catalyst " + num(x.catalyst, "%.0f °C") + "     Fuel " + num(x.fuel, "%.0f%%")
+        powerMore.setText(Look.units(on ? "Fuel trim " + num(x.trim1, "%+.0f%%") + " / " + num(x.trim2, "%+.0f%%") + "     Intake air " + num(x.intake, "%.0f °C") + "     Catalyst " + num(x.catalyst, "%.0f °C") + "     Fuel " + num(x.fuel, "%.0f%%")
                 : "An estimate for a flat road without wind: uphill reads low, downhill reads high."));
     }
 
@@ -470,10 +489,12 @@ public class MainActivity extends Activity {
             int g = l == null || !l.running ? gear.step(0, 0, android.os.SystemClock.elapsedRealtime()) : gear.step(l.rpm, l.speed, android.os.SystemClock.elapsedRealtime());
             if (tab == GAUGES) {
                 Live x = l == null ? new Live() : l;
-                rpm.set(x.rpm, x.maxRpm); oil.set(x.oil, x.maxOil); coolant.set(x.coolant, x.maxCoolant); speed.set(x.speed, x.maxSpeed);
+                rpm.set(x.rpm, x.maxRpm); oil.set(degrees(x.oil), degrees(x.maxOil)); coolant.set(degrees(x.coolant), degrees(x.maxCoolant));
+                double k = Look.imperial ? Units.MILE : 1, quick = Look.imperial ? x.best60 : x.best;
+                speed.set(x.speed * k, x.maxSpeed * k);
                 note.setTextColor(l == null || l.sim ? Look.AMBER : Look.DIM);
                 note.setText(l == null ? "Waiting for the car's readings..." : (l.sim ? "SIMULATED, not your car     " : l.running ? "" : "Engine off     ")
-                        + "Gear (estimated) " + (g == 0 ? "--" : "" + g) + "     Pedal " + num(l.pedal, "%.0f") + "%     Brake " + num(l.brake, "%.0f") + "     0-100 km/h this drive: " + (Double.isNaN(l.best) ? "--" : num(l.best, "%.1f s")));
+                        + "Gear (estimated) " + (g == 0 ? "--" : "" + g) + "     Pedal " + num(l.pedal, "%.0f") + "%     Brake " + num(l.brake, "%.0f") + (Look.imperial ? "     0-60 mph" : "     0-100 km/h") + " this drive: " + num(quick, "%.1f s"));
             } else if (tab == POWER) livePower(l);
             else if (tab == HELP) liveHelp(l);
             else if (tab == CAR && android.os.SystemClock.elapsedRealtime() - rebuilt > 2000 && (!statusText(l).equals(shownStatus) || !adapterText(l).equals(shownAdapter))) { int y = scroll.getScrollY(); show(); scroll.scrollTo(0, y); }
@@ -554,11 +575,6 @@ public class MainActivity extends Activity {
         line("The car does not share oil or coolant levels. Check those by hand.", 15, Look.DIM);
         final boolean quiet = new File(DIR, "quiet").exists();
         add(button(quiet ? "Pop-up warnings: only urgent ones" : "Pop-up warnings: on", new View.OnClickListener() { @Override public void onClick(View v) { send(quiet ? "quiet off" : "quiet on"); } }));
-        final int look = Look.choice(this);
-        add(button("Colours: " + (look == Look.LIGHT ? "light" : look == Look.DARK ? "dark" : "automatic, dark in the evening"), new View.OnClickListener() { @Override public void onClick(View v) {
-            Look.choose(MainActivity.this, (look + 1) % 3);
-            if (Look.wantsDark(MainActivity.this, getResources().getConfiguration()) != Look.dark) recreate(); else redraw();
-        } }));
         adapterSection();
         electrical();
         line("Recent warnings", 20, Look.TEXT);
@@ -593,12 +609,15 @@ public class MainActivity extends Activity {
 
     private static String big(int km) { return String.format(Locale.US, "%,d km", km); }
 
+    /** In miles to the nearest hundred, because the defaults are round numbers of km. */
+    private static String every(int km) { return Look.imperial ? String.format(Locale.US, "%,d mi", Math.round(km * Units.MILE / 100) * 100) : big(km); }
+
     private void care() {
         Care c = new Care();
         c.read(read("care.txt"));
         Live l = link == null ? null : link.latest;
         double odo = l == null ? Double.NaN : l.odo;
-        int today = Feed.today();
+        int today = Feed.today(), step = Look.imperial ? 1609 : 1000;       // a thousand miles, or km
         line("Intervals are general starting points. Set them to match your owner's manual.", 16, Look.DIM);
         for (Care.Item i : c.items) {
             LinearLayout p = panel(), r = new LinearLayout(this);
@@ -620,15 +639,21 @@ public class MainActivity extends Activity {
             if (i.everyKm > 0) {
                 if (i.lastKm >= 0) {
                     r.addView(text("   Last at " + big(i.lastKm) + " ", 16, Look.DIM));
-                    r.addView(button("-1,000", sends("last " + i.id + " -1000")));
-                    r.addView(button("+1,000", sends("last " + i.id + " 1000")));
+                    r.addView(button("-1,000", sends("last " + i.id + " -" + step)));
+                    r.addView(button("+1,000", sends("last " + i.id + " " + step)));
                 }
-                r.addView(text("   Every " + big(i.everyKm) + " ", 16, Look.DIM));
-                r.addView(button("-1,000", sends("every " + i.id + " -1000")));
-                r.addView(button("+1,000", sends("every " + i.id + " 1000")));
+                r.addView(text("   Every " + every(i.everyKm) + " ", 16, Look.DIM));
+                r.addView(button("-1,000", sends("every " + i.id + " -" + step)));
+                r.addView(button("+1,000", sends("every " + i.id + " " + step)));
             }
             p.addView(r);
         }
+    }
+
+    /** The drive's best start. Drives from before 3.6.0 have no 0-60 time. */
+    private static String quick(String[] k) {
+        String s = !Look.imperial ? k[7] : k.length > 10 ? k[10] : "-";
+        return s.equals("-") ? "" : "     " + (Look.imperial ? "0-60" : "0-100") + " in " + s + " s";
     }
 
     private void trips() {
@@ -640,7 +665,7 @@ public class MainActivity extends Activity {
             n++;
             LinearLayout p = panel();
             p.addView(text(k[0] + "     " + k[1] + " min     " + k[2] + " km", 19, Look.TEXT));
-            p.addView(text("Top " + k[3] + " km/h,  " + k[4] + " RPM     Hottest: coolant " + k[5] + " °C, oil " + k[6] + " °C" + (k[7].equals("-") ? "" : "     0-100 in " + k[7] + " s")
+            p.addView(text("Top " + k[3] + " km/h,  " + k[4] + " RPM     Hottest: coolant " + k[5] + " °C, oil " + k[6] + " °C" + quick(k)
                     + (k.length < 10 || k[8].equals("-") ? "" : "     Boost " + k[8] + " psi")
                     + (k.length < 10 || k[9].equals("-") ? "" : "     About " + k[9] + " wheel hp" + crank(k[9])), 16, Look.DIM));
         }
@@ -813,7 +838,7 @@ public class MainActivity extends Activity {
     }
 
     private void exampleButton() {
-        add(button("Show an example with codes", new View.OnClickListener() { @Override public void onClick(View v) { open(LATEST, null, true); } }));
+        add(button("Show an example with codes", new View.OnClickListener() { @Override public void onClick(View v) { open(CODES, null, true); } }));
     }
 
     private static String systems(int n) { return n == 1 ? "1 system" : n + " systems"; }
@@ -851,17 +876,17 @@ public class MainActivity extends Activity {
         line((s.units.containsKey(0xA3) ? "" : "Airbags were not part of this check. ") + "Any warning light on the dash still counts, whatever this says.", 15, Look.DIM);
     }
 
+    /** Every check before the latest one. */
     private void history() {
-        int n = 0;
-        for (final Scan s : scans) {
-            if (n++ == MAX_HISTORY) break;
+        if (scans.size() > 1) line("Earlier checks (tap one to open it)", 20, Look.TEXT);
+        for (final Scan s : scans.subList(1, Math.min(scans.size(), MAX_HISTORY + 1))) {
             int c = s.codeCount();
             StringBuilder b = new StringBuilder(s.time.substring(0, 16) + "     ");
             if (c == 0) b.append(s.answered() == 0 ? "Nothing answered" : "No codes, " + systems(s.answered()) + " answered");
             else for (Scan.Unit u : s.units.values()) for (Scan.Code k : u.codes) if (b.length() < 90) b.append(k.code).append("  ");
             LinearLayout p = panel();
             p.addView(text(b.toString(), 18, c > 0 ? Look.RED : s.answered() == 0 ? Look.AMBER : Look.TEXT));
-            p.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { open(HISTORY, s, false); } });
+            p.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { open(CODES, s, false); } });
         }
     }
 }

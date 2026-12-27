@@ -45,7 +45,7 @@ public class LiveTest {
 
         Trip t = new Trip(); t.start(0); Live q = null;
         for (int i = 0; i <= 200; i++) { q = warm(); double s = i / 10.0; q.speed = s < 5 ? 0 : (s - 5) * 20; q.odo = 100 + s / 100; t.step(q, i * 100); }
-        is("0-100 in five seconds", Math.abs(q.best - 5) < 0.11, true); is("top speed", q.maxSpeed, 300.0); is("line", t.line("w"), "w|0|0.2|300|632|95|90|" + String.format(Locale.US, "%.1f", q.best) + "|-|-");
+        is("0-100 in five seconds", Math.abs(q.best - 5) < 0.11, true); is("top speed", q.maxSpeed, 300.0); is("line", t.line("w"), "w|0|0.2|300|632|95|90|" + String.format(Locale.US, "%.1f", q.best) + "|-|-|" + String.format(Locale.US, "%.1f", q.best60));
         t.start(0); for (int i = 0; i <= 200; i++) { q = warm(); double s = i / 10.0; q.speed = s < 5 ? 0 : s < 8 ? (s - 5) * 20 : s < 10 ? 60 - (s - 8) * 25 * 4 : (s - 10) * 15 + 10; if (q.speed < 1 && s >= 8) q.speed = 5; t.step(q, i * 100); }
         is("braking cancels the timer", q.best, Double.NaN);
         t.start(0); for (int i = 0; i <= 20; i++) { q = warm(); q.speed = i * 10; t.step(q, i * 2000); } is("too few readings: no time", q.best, Double.NaN);
@@ -66,7 +66,7 @@ public class LiveTest {
         is("misfiring, once", run(new Rules(), 0, 60, (q1, i) -> q1.misfires[1] = i), "1Cylinder10"); is("count starts over", run(new Rules(), 0, 60, (q1, i) -> q1.misfires[1] = i < 5 ? 299 : 3), "");
         is("lean", run(new Rules(), 0, 90, (q1, i) -> q1.trim1 = 24), "1Fuel30"); is("lean but cold", run(new Rules(), 0, 90, (q1, i) -> { q1.trim1 = 24; q1.coolant = 40; }), ""); is("the car's own trims", run(new Rules(), 0, 90, (q1, i) -> { q1.trim1 = 2.3; q1.trim2 = 0.8; }), "");
         is("hot catalyst", run(new Rules(), 0, 30, (q1, i) -> q1.catalyst = 930), "1The8");
-        t.start(0); q = warm(); q.topBoost = 14.2; q.topHp = 288; t.step(q, 0); q = warm(); t.step(q, 100); is("peaks kept", q.maxBoost + " " + q.maxHp, "14.2 288.0"); is("in the drive line", t.line("w").endsWith("|14.2|288"), true);
+        t.start(0); q = warm(); q.topBoost = 14.2; q.topHp = 288; t.step(q, 0); q = warm(); t.step(q, 100); is("peaks kept", q.maxBoost + " " + q.maxHp, "14.2 288.0"); is("in the drive line", t.line("w").endsWith("|14.2|288|-"), true);
         // Wheel horsepower from the speed alone, given in whole km/h ten times a second like a car would.
         for (double acc : new double[] {1.5, 3, 5}) for (int kg : new int[] {1600, 1900}) {
             Road rd = new Road(); double worst = 0, wobble = 0; int count = 0;
@@ -86,10 +86,15 @@ public class LiveTest {
         rd = new Road(); double rt = 0; for (int ms = 0; ms <= 4000; ms += 100) rt = rd.step(60 + ms * 0.01, 0, 1900, ms, ms < 3000 ? 5000 : 4000); is("average revs across a shift", rd.rpm > 4300 && rd.rpm < 4700 && rt > 50, true);
         is("crank", Math.round(Obd.crankHp(Obd.wheelHp(500, 5000))), Math.round(500 * 5000 / 7120.9));
         Gear box = new Gear(); String gears = ""; for (int ms = 0; ms <= 3000; ms += 100) { int g = box.step(ms < 1500 ? Gear.rpm(3, 60) : ms < 2000 ? 2500 : Gear.rpm(4, 60), 60, ms); if (!gears.endsWith("" + g)) gears += g; } is("a shift", gears, "03" + "04");
-        is("both units", Units.add("Top 118 km/h,  3 RPM  oil 88 °C, -9 °C", true, true), "Top 118 km/h (73 mph),  3 RPM  oil 88 °C (190 °F), -9 °C (16 °F)");
-        is("name of a test", Units.add("0-100 km/h this drive: 6.1 s", true, true), "0-100 km/h this drive: 6.1 s");
-        is("units off", Units.add("118 km/h, 88 °C", false, false), "118 km/h, 88 °C"); is("only F", Units.add("118 km/h, 88 °C", false, true), "118 km/h, 88 °C (190 °F)");
-        is("no reading, units", Units.add("-- °C, - km/h", true, true), "-- °C, - km/h"); is("sentence", Units.add("Coolant is hot: 113 °C. Ease off.", true, true), "Coolant is hot: 113 °C (235 °F). Ease off.");
+        is("imperial", Units.imperial("Top 118 km/h,  3 RPM  oil 88 °C, -9 °C"), "Top 73 mph,  3 RPM  oil 190 °F, 16 °F");
+        is("name of a test", Units.imperial("0-100 km/h"), "0-100 km/h"); is("no reading, units", Units.imperial("-- °C, - km/h"), "-- °C, - km/h");
+        is("distance", Units.imperial("Last at 12,000 km, 18.4 km, about 238 km left, 0 km"), "Last at 7,456 mi, 11.4 mi, about 148 mi left, 0 mi"); is("weight", Units.imperial("at 1,900 kg with"), "at 4,189 lb with");
+        is("sentence", Units.imperial("Coolant is hot: 113 °C. Ease off."), "Coolant is hot: 235 °F. Ease off."); is("other text", Units.imperial("Fuel 48%, 14.2 psi, 3 kmx"), "Fuel 48%, 14.2 psi, 3 kmx");
+        t = new Trip(); t.start(0); q = warm(); for (int k = 0; k <= 50; k++) { q = warm(); q.speed = k * 2.5; t.step(q, k * 125); }
+        is("0-60 before 0-100", Math.abs(q.best60 - 4.83) < 0.02 && Math.abs(q.best - 5) < 0.02, true); is("0-60 in the drive line", t.line("w").endsWith("|4.8"), true);
+        t.start(0); for (int k = 0; k <= 39; k++) { q = warm(); q.speed = k * 2.5; t.step(q, k * 125); } is("only 0-60", !Double.isNaN(q.best60) && Double.isNaN(q.best), true); is("0-60 round trip", Live.parse(q.line()).line(), q.line());
+        Care miles = new Care(); is("a thousand miles more", miles.command("every oil 1609", 48000, 9), true); is("6,000 mi", Math.round(miles.find("oil").everyKm * Units.MILE / 100) * 100, 6000L);
+        miles.command("done oil", 48000, 9); is("a thousand miles back", miles.command("last oil -1609", 48000, 9), true); is("last at", miles.find("oil").lastKm, 46391);
         System.out.println(n - bad + "/" + n + " passed"); if (bad > 0) System.exit(1);
     }
 }

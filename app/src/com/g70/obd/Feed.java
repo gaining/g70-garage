@@ -234,6 +234,7 @@ public final class Feed {
         else if (s.matches("adapter use ([0-9A-F]{2}:){5}[0-9A-F]{2}")) { write(Elm.FILE, s.substring(12) + "\n"); new File(DIR, "no-adapter").delete(); if (elm != null) elm.changed(); }
         else if (s.equals("adapter forget")) { new File(DIR, Elm.FILE).delete(); if (elm != null) elm.changed(); }
         else if (s.matches("weight -?50")) { weight = heavy(weight + Integer.parseInt(s.substring(7))); write("weight.txt", weight + "\n"); }
+        else if (s.matches("look (metric|imperial) [012]")) write("look.txt", s.substring(5) + "\n");
         else if (s.equals("adapter on")) new File(DIR, "no-adapter").delete();
         else synchronized (care) { if (care.command(s, odo, today())) write("care.txt", care.text()); }
         return "ok";
