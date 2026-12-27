@@ -1,16 +1,33 @@
 # G70 Garage
 
-**Your Genesis already knows how it's feeling. Now it can tell you.**
+**Your car has the data. Your AI has the answers. Now they can talk.**
 
-G70 Garage puts live gauges, plain-language trouble codes, warnings, maintenance reminders and drive logs on your car's own screen. No phone mount or subscription, and no adapter needed for the basics.
+G70 Garage logs your drives, reads the car's trouble codes and turns them into a report you can paste into any AI app to find out what might be wrong. It also puts live gauges, warnings and maintenance reminders on the car's own screen.
 
-![Live gauges](docs/gauges.png)
+![Help and logs](docs/help.png)
 
 It is a package for [NEMESIS](https://github.com/xwtk/hmg_nemesis), the root interface and package manager for Hyundai, Kia and Genesis Gen5W head units.
 
 > **Use at your own risk.** This is for a rooted head unit and has been tested on one car. Only set it up while parked, and keep your eyes on the road. It is not affiliated with Genesis, Hyundai or Kia.
 
-## What you get
+## Get help from an AI
+
+1. **Drive.** Every drive is logged by itself. If something feels wrong, choose the problem on the **Help** page, start a recording and tap **It just happened** when you feel it, if it is safe.
+2. **Scan.** Tap **Send to AI** next to a log and point your phone's camera at the code. The phone must be on the same Wi-Fi as the car, or the car on the phone's hotspot.
+3. **Paste.** Add what you noticed, copy the report and paste it into ChatGPT, Claude, Gemini, Copilot or another AI app.
+
+The report contains:
+
+- trouble codes with their meaning, and codes from earlier checks
+- the readings from the drive, and the moments you marked
+- warnings the app gave
+- with an adapter: boost, fuel trims and misfires per cylinder
+
+It also asks the AI to use plain words, put the likeliest cause first, show which numbers support it, suggest free or cheap checks before new parts, and say if the car is not safe to drive.
+
+An AI can be wrong. Ask a mechanic before paying for expensive repairs.
+
+## What else you get
 
 - **Live gauges:** engine speed, road speed, oil and coolant temperature, with peaks.
 - **Power page:** estimated wheel horsepower. With an adapter, also boost, torque, fuel trims and misfires per cylinder.
@@ -18,11 +35,10 @@ It is a package for [NEMESIS](https://github.com/xwtk/hmg_nemesis), the root int
 - **Trouble codes in plain words:** what the code means and what to check first. The app picks up the check the car runs by itself when the engine starts.
 - **Car, maintenance and drives:** battery, fluids and tires, reminders by distance and date, and a summary of each drive.
 - **Logs every drive:** kept for 7 days, then deleted. Save them all to a USB drive with one button.
-- **Ask an AI:** scan a code with your phone, copy the report and paste it into any AI app.
 - **Light and dark:** follows the head unit, in the style of the NEMESIS app.
 
+![Live gauges](docs/gauges.png)
 ![Boost and estimated wheel horsepower](docs/power.png)
-![Help and logs](docs/help.png)
 
 Screenshots use simulated data.
 
@@ -57,7 +73,6 @@ NEMESIS lets you install it on other Gen5W cars, but nobody has tested that yet.
 - **Horsepower is an estimate,** not a dyno result. Hills, wind and weight change it.
 - **No code found does not mean nothing is wrong.** Airbags are not part of the check, and a warning light on the dash always counts.
 - **Finding an adapter** by searching did not finish on the test car. This is a known problem.
-- **An AI can be wrong.** Ask a mechanic before buying expensive parts.
 
 ## Privacy
 
