@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
 
     private TextView text(String s, float sp, int color) {
         TextView t = new TextView(this);
-        t.setText(s);
+        t.setText(Look.units(this, s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         return t;
@@ -267,15 +267,28 @@ public class MainActivity extends Activity {
         rpm = new Dial(this, "ENGINE", "RPM", 0, 7000, 0, 6500);
         speed = new Dial(this, "SPEED", "km/h", 0, 280, 0, 281);
         coolant = new Dial(this, "COOLANT", "°C", 0, 140, 70, Rules.COOLANT_WARN);
+        if (Look.also(this, "mph")) speed.also("%.0f mph", Units.MPH);
+        if (Look.also(this, "fahrenheit")) { oil.fahrenheit(); coolant.fahrenheit(); }
         Dial[] d = {oil, rpm, speed, coolant};
         float[] w = {1, 1.35f, 1.35f, 1};
         for (int i = 0; i < 4; i++) row.addView(d[i], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, w[i]));
         g.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         note = text("", 18, Look.DIM);
         note.setGravity(Gravity.CENTER);
-        note.setPadding(0, dp(4), 0, dp(10));
-        g.addView(note);
+        LinearLayout under = new LinearLayout(this);
+        under.setGravity(Gravity.CENTER_VERTICAL);
+        under.setPadding(0, 0, 0, dp(6));
+        under.addView(note, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        under.addView(also("mph", "mph"));
+        under.addView(also("fahrenheit", "°F"));
+        g.addView(under);
         return g;
+    }
+
+    /** Turns a second unit on or off everywhere. */
+    private Button also(final String unit, String name) {
+        final boolean on = Look.also(this, unit);
+        return button((on ? "Hide " : "Show ") + name, new View.OnClickListener() { @Override public void onClick(View v) { Look.also(MainActivity.this, unit, !on); recreate(); } });
     }
 
     private static boolean chosen() { return new File(DIR, Elm.FILE).exists(); }
@@ -437,8 +450,8 @@ public class MainActivity extends Activity {
         else if (on) powerNote.setText(sim + "Misfires this drive: " + misfires(l));
         else powerNote.setText(sim + "Worked out from how fast the car gains speed, at " + String.format(Locale.US, "%,d", x.weight) + " kg with people and fuel.");
         powerNote.setTextColor(bad ? Look.RED : l == null || x.sim ? Look.AMBER : Look.TEXT);
-        powerMore.setText(on ? "Fuel trim " + num(x.trim1, "%+.0f%%") + " / " + num(x.trim2, "%+.0f%%") + "     Intake air " + num(x.intake, "%.0f °C") + "     Catalyst " + num(x.catalyst, "%.0f °C") + "     Fuel " + num(x.fuel, "%.0f%%")
-                : "An estimate for a flat road without wind: uphill reads low, downhill reads high.");
+        powerMore.setText(Look.units(this, on ? "Fuel trim " + num(x.trim1, "%+.0f%%") + " / " + num(x.trim2, "%+.0f%%") + "     Intake air " + num(x.intake, "%.0f °C") + "     Catalyst " + num(x.catalyst, "%.0f °C") + "     Fuel " + num(x.fuel, "%.0f%%")
+                : "An estimate for a flat road without wind: uphill reads low, downhill reads high."));
     }
 
     private static String crank(String wheel) {

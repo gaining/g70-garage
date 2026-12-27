@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.5.5
-VERSION_CODE=15
-CHANGELOG="Full-width tabs, dark and light button, torque, gear"
+VERSION=3.5.6
+VERSION_CODE=16
+CHANGELOG="Show speed in mph and temperatures in Fahrenheit too"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}

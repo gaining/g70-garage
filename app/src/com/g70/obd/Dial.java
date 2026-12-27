@@ -17,7 +17,7 @@ final class Dial extends View {
     private String format = "%.0f";
     private final double min, max, cold, hot;
     private String also;
-    private double factor;
+    private double factor, offset;
     private double value = Double.NaN, peak = Double.NaN, shown = Double.NaN;
 
     Dial(Context c, String name, String unit, double min, double max, double cold, double hot) {
@@ -29,6 +29,8 @@ final class Dial extends View {
 
     /** Also shows the same reading in another measure. */
     Dial also(String format, double factor) { also = format; this.factor = factor; return this; }
+
+    Dial fahrenheit() { offset = 32; return also("%.0f °F", 1.8); }
 
     void set(double v, double pk) {
         if (same(v, value) && same(pk, peak) && same(shown, v)) return;
@@ -66,11 +68,11 @@ final class Dial extends View {
         p.setTextSize(s * 0.075f);
         c.drawText(unit, x, y + s * 0.17f, p);
         c.drawText(name, x, y - s * 0.19f, p);
-        if (!Double.isNaN(peak)) c.drawText("peak " + String.format(Locale.US, format, peak) + (also != null ? " / " + String.format(Locale.US, format, peak * factor) : ""), x, y + r * 0.98f, p);
+        if (!Double.isNaN(peak)) c.drawText("peak " + String.format(Locale.US, format, peak) + (also != null ? " / " + String.format(Locale.US, format, peak * factor + offset) : ""), x, y + r * 0.98f, p);
         if (also != null) {
             p.setColor(Look.TEXT);
             p.setTextSize(s * 0.095f);
-            c.drawText(Double.isNaN(value) ? "--" : String.format(Locale.US, also, value * factor), x, y + s * 0.285f, p);
+            c.drawText(Double.isNaN(value) ? "--" : String.format(Locale.US, also, value * factor + offset), x, y + s * 0.285f, p);
         }
     }
 }

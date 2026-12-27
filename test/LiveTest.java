@@ -86,6 +86,10 @@ public class LiveTest {
         rd = new Road(); double rt = 0; for (int ms = 0; ms <= 4000; ms += 100) rt = rd.step(60 + ms * 0.01, 0, 1900, ms, ms < 3000 ? 5000 : 4000); is("average revs across a shift", rd.rpm > 4300 && rd.rpm < 4700 && rt > 50, true);
         is("crank", Math.round(Obd.crankHp(Obd.wheelHp(500, 5000))), Math.round(500 * 5000 / 7120.9));
         Gear box = new Gear(); String gears = ""; for (int ms = 0; ms <= 3000; ms += 100) { int g = box.step(ms < 1500 ? Gear.rpm(3, 60) : ms < 2000 ? 2500 : Gear.rpm(4, 60), 60, ms); if (!gears.endsWith("" + g)) gears += g; } is("a shift", gears, "03" + "04");
+        is("both units", Units.add("Top 118 km/h,  3 RPM  oil 88 °C, -9 °C", true, true), "Top 118 km/h (73 mph),  3 RPM  oil 88 °C (190 °F), -9 °C (16 °F)");
+        is("name of a test", Units.add("0-100 km/h this drive: 6.1 s", true, true), "0-100 km/h this drive: 6.1 s");
+        is("units off", Units.add("118 km/h, 88 °C", false, false), "118 km/h, 88 °C"); is("only F", Units.add("118 km/h, 88 °C", false, true), "118 km/h, 88 °C (190 °F)");
+        is("no reading, units", Units.add("-- °C, - km/h", true, true), "-- °C, - km/h"); is("sentence", Units.add("Coolant is hot: 113 °C. Ease off.", true, true), "Coolant is hot: 113 °C (235 °F). Ease off.");
         System.out.println(n - bad + "/" + n + " passed"); if (bad > 0) System.exit(1);
     }
 }

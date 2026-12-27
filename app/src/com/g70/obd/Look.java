@@ -19,6 +19,11 @@ final class Look {
     static int choice(Context c) { return c.getSharedPreferences("look", Context.MODE_PRIVATE).getInt("choice", AUTO); }
     static void choose(Context c, int n) { c.getSharedPreferences("look", Context.MODE_PRIVATE).edit().putInt("choice", n).commit(); }
 
+    /** Whether "mph" or "fahrenheit" is shown too. */
+    static boolean also(Context c, String unit) { return c.getSharedPreferences("look", Context.MODE_PRIVATE).getBoolean(unit, false); }
+    static void also(Context c, String unit, boolean on) { c.getSharedPreferences("look", Context.MODE_PRIVATE).edit().putBoolean(unit, on).commit(); }
+    static String units(Context c, String s) { return Units.add(s, also(c, "mph"), also(c, "fahrenheit")); }
+
     static boolean wantsDark(Context c, Configuration f) {
         int n = choice(c);
         return n == AUTO ? (f.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES || evening(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) : n == DARK;

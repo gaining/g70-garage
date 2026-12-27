@@ -14,7 +14,7 @@ public class AlertReceiver extends BroadcastReceiver {
         if (s == null) return;
         float d = c.getResources().getDisplayMetrics().density;
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(Look.units(c, s));
         t.setTextSize(22);
         t.setTextColor(0xffffffff);
         t.setMaxWidth(Math.round(820 * d));
