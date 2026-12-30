@@ -26,7 +26,10 @@ final class Car implements Source {
     private final Method[] window = new Method[4];
     private final Live slow = new Live();
 
-    Car() throws Exception {
+    private final Turbo turbo;
+
+    Car(Turbo t) throws Exception {
+        turbo = t;
         hscan = service("tm_hscan_service", HSCAN);
         Object system = service("com.hkmc.micom.system", SYSTEM);
         bcm = service("com.hkmc.micom.bcm", BCM);
@@ -42,6 +45,10 @@ final class Car implements Source {
 
         final Binder b = new Binder() {
             @Override protected boolean onTransact(int code, Parcel d, Parcel reply, int flags) {
+                if (code == Turbo.MESSAGE) {
+                    d.enforceInterface("com.hkmc.micom.INModeListener");
+                    turbo.heard(code, d.createByteArray());
+                } else if (code < IBinder.FIRST_CALL_TRANSACTION + 31) turbo.heard(code, null);
                 if (code == 6) {                                        // onOilCoolantTemperature(byte[])
                     d.enforceInterface("com.hkmc.micom.INModeListener");
                     byte[] v = d.createByteArray();

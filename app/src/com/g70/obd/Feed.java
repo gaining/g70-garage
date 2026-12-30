@@ -75,6 +75,18 @@ public final class Feed {
         write(name, b.toString());
     }
 
+    /** Adds the last drive's turbo message check to turbo.log. Also used at the start, for a drive that lost power. */
+    private static void fileTurbo() throws IOException {
+        File now = new File(DIR, "turbo.now");
+        List<String> l = lines(new File(DIR, "turbo.log")), add = lines(now);
+        if (add.isEmpty()) return;
+        l.addAll(add);
+        StringBuilder b = new StringBuilder();
+        for (String s : l.subList(Math.max(0, l.size() - 1500), l.size())) b.append(s).append('\n');
+        write("turbo.log", b.toString());
+        now.delete();
+    }
+
     private static void warn(Rules.Alert a) {
         try {
             synchronized (help) { if (recorder != null) recorder.alert(a.text, SystemClock.elapsedRealtime()); }
@@ -290,7 +302,8 @@ public final class Feed {
         final File apk = new File(System.getenv("CLASSPATH").split(":")[0]);
         final LocalServerSocket server = new LocalServerSocket(SOCKET);     // fails if another copy is running
         // The boot class loader's own service classes are only complete with this on the class path: see feed.sh.
-        Source src = sim ? new Sim(!a[0].equals("simcar")) : new Car();
+        Turbo turbo = new Turbo();
+        Source src = sim ? new Sim(!a[0].equals("simcar")) : new Car(turbo);
         dtc = new Dtc(Feed.class.getClassLoader().getResourceAsStream("assets/codes.txt"));
         care.read(lines(new File(DIR, "care.txt")));
         synchronized (help) { if (new File(DIR, REC).exists()) finish(); }        // the power went while recording
@@ -319,6 +332,7 @@ public final class Feed {
         // A drive that lost power before it could be filed.
         List<String> left = lines(new File(DIR, "drive.now"));
         if (!left.isEmpty()) { append("trips.log", left.get(0)); new File(DIR, "drive.now").delete(); }
+        fileTurbo();
 
         while (true) {
             long now = SystemClock.elapsedRealtime();
@@ -338,16 +352,17 @@ public final class Feed {
             if (!Double.isNaN(l.roadHp)) l.roadTorque = Obd.torqueFrom(l.roadHp, road.rpm);
             if (!Double.isNaN(l.odo)) odo = l.odo;
             if (l.running) {
-                if (!driving) { driving = true; began = clock(); trip.start(now); saveAt = now + 60000; dayDone = false; }
+                if (!driving) { driving = true; began = clock(); trip.start(now); turbo.start(now); saveAt = now + 60000; dayDone = false; }
                 stopped = 0;
                 trip.step(l, now);
-                if (now >= saveAt) { saveAt = now + 60000; write("drive.now", trip.line(began) + "\n"); }
+                turbo.step(l, now);
+                if (now >= saveAt) { saveAt = now + 60000; write("drive.now", trip.line(began) + "\n"); write("turbo.now", turbo.text(began, now)); }
                 if (!dayDone && l.battery >= 0 && !Double.isNaN(odo)) { dayDone = true; daily(l.battery); }
             } else if (driving) {
                 if (stopped == 0) stopped = now;
                 if (now - stopped > 20000) {
                     driving = false;
-                    if (trip.minutes() >= 1) append("trips.log", trip.line(began));
+                    if (trip.minutes() >= 1) { append("trips.log", trip.line(began)); write("turbo.now", turbo.text(began, now)); fileTurbo(); }
                     new File(DIR, "drive.now").delete();
                 }
             }

@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.6.0
-VERSION_CODE=17
-CHANGELOG="Settings page: metric or imperial units, and theme"
+VERSION=3.7.0
+VERSION_CODE=18
+CHANGELOG="Settings page, and a check for the turbo message while driving"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}
