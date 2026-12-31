@@ -41,6 +41,7 @@ An AI can be wrong. Ask a mechanic before paying for expensive repairs.
 ![Trouble codes with advice for the G70](docs/codes.png)
 ![Live gauges](docs/gauges.png)
 ![Boost, estimated horsepower and torque](docs/power.png)
+![Maintenance, with the oil change read from the car](docs/maintenance.png)
 
 Screenshots use simulated data and made-up codes.
 
