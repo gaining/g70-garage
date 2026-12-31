@@ -12,7 +12,7 @@ import java.util.Set;
 /** Decides when a reading deserves a warning. Limits are general ones for turbo petrol engines, not Genesis figures. */
 final class Rules {
     static final int INFO = 0, WARN = 1, STOP = 2;
-    static final double COOLANT_WARN = 113, COOLANT_STOP = 120, OIL_WARN = 130, OIL_STOP = 140, OIL_COLD = 60, COLD_RPM = 3500, IDLE_SPREAD = 60;
+    static final double COOLANT_WARN = 113, COOLANT_STOP = 120, OIL_WARN = 130, OIL_STOP = 140, OIL_COLD = 60, COLD_RPM = 3500, IDLE_SPREAD = 60, CLIMB_FROM = 110;
     static final int BATTERY_LOW = 50, MISFIRES = 10;
     static final double TRIM = 20, CATALYST = 900;
 
@@ -58,7 +58,8 @@ final class Rules {
             while (now - coolant.peek()[0] > 60000) coolant.remove();
             double low = l.coolant;
             for (double[] x : coolant) low = Math.min(low, x[1]);
-            when("climb", l.coolant >= 105 && l.coolant - low >= 8, false, now, 0, WARN, "Coolant is climbing fast: now " + c(l.coolant) + ". Watch the temperature.");
+            // Recorded normal drives swing between 88 and 107 °C as the fans and thermostat work, so this starts above that.
+            when("climb", l.coolant >= CLIMB_FROM && l.coolant - low >= 8, false, now, 2000, WARN, "Coolant is climbing fast: now " + c(l.coolant) + ". Watch the temperature.");
         }
 
         // Rough idle: warm engine, standing still, foot off the pedal for 8 s, then 20 s of readings.

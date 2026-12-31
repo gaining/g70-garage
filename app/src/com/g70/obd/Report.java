@@ -91,6 +91,7 @@ final class Report {
         line("HELP ME FIND OUT WHAT IS WRONG WITH MY CAR");
         line("");
         line("You are helping the owner of a Genesis G70. They are probably not a mechanic. Below is a recording made by the G70 Garage app on the car's own screen.");
+        line("If it is the 3.3T: a twin-turbo V6 that reports no air flow sensor (it goes by pressure). Genesis's normal schedule: oil every 10,000 km or 12 months, spark plugs every 70,000 km. Recall 24V-191 (Canada 2024-158), 2019 to 2022: the left turbo's oil feed pipe can leak.");
         line("1. Say in plain words what the recording shows, and what looks normal.");
         line("2. List the likely causes, most likely first. For each, say which numbers support it and which do not.");
         line("3. Suggest checks that are free or cheap before any new parts, such as swapping a coil with another cylinder and recording again.");

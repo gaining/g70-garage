@@ -32,8 +32,8 @@ An AI can be wrong. Ask a mechanic before paying for expensive repairs.
 - **Live gauges:** engine speed, road speed, oil and coolant temperature, with peaks. Also the gear, estimated from engine and road speed (8-speed G70 3.3T only).
 - **Power page:** estimated horsepower at the wheels and at the crank, and torque in Nm or lb-ft. With an adapter, also boost, fuel trims and misfires per cylinder.
 - **Warnings over any app:** overheating, revving on cold oil, low brake fluid, tire pressure and more.
-- **Trouble codes in plain words:** what the code means and what to check first. The app picks up the check the car runs by itself when the engine starts, and keeps earlier checks on the same page.
-- **Car, maintenance and drives:** battery, fluids and tires, reminders by distance and date, and a summary of each drive.
+- **Trouble codes in plain words:** what the code means and what to check first, written for the G70 and mainly the 3.3T: which cylinders are in which bank, Genesis's own service intervals, and the recall for the left turbo's oil pipe. The app picks up the check the car runs by itself when the engine starts, and keeps earlier checks on the same page.
+- **Car, maintenance and drives:** battery, fluids and tires, reminders by distance and date that start from Genesis's schedule for the 3.3T, and a summary of each drive. The last oil change is read from the car's own service record (cars set to km).
 - **Logs every drive:** kept for 7 days, then deleted. Save them all to a USB drive with one button.
 - **Metric or imperial:** one switch in Settings changes everything on screen: speed, temperatures, distances, torque and warnings.
 - **Light and dark:** pick one in Settings, or leave it on automatic: dark in the evening or when the head unit says night.

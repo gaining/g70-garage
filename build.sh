@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.7.0
-VERSION_CODE=18
-CHANGELOG="Settings page, and a check for the turbo message while driving"
+VERSION=3.8.0
+VERSION_CODE=19
+CHANGELOG="G70 code help, oil change read from the car, calmer warnings"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}

@@ -616,9 +616,10 @@ public class MainActivity extends Activity {
         Care c = new Care();
         c.read(read("care.txt"));
         Live l = link == null ? null : link.latest;
+        List<String> used = read(Service.FILE);
         double odo = l == null ? Double.NaN : l.odo;
         int today = Feed.today(), step = Look.imperial ? 1609 : 1000;       // a thousand miles, or km
-        line("Intervals are general starting points. Set them to match your owner's manual.", 16, Look.DIM);
+        line("Starts from Genesis's normal schedule for the 3.3T. For cold weather, road salt, short trips or hard driving, Genesis says to do things more often.", 16, Look.DIM);
         for (Care.Item i : c.items) {
             LinearLayout p = panel(), r = new LinearLayout(this);
             String s;
@@ -634,6 +635,7 @@ public class MainActivity extends Activity {
             }
             p.addView(text(i.name, 19, Look.TEXT));
             p.addView(text(s, 17, color));
+            if (i.id.equals("oil") && !used.isEmpty() && c.isFromCar(used.get(0))) p.addView(text("Read from the car's own service record. It updates when the dealer or you reset it in the car.", 16, Look.DIM));
             r.setGravity(Gravity.CENTER_VERTICAL);
             r.addView(button("Done now", sends("done " + i.id)));
             if (i.everyKm > 0) {
@@ -860,6 +862,9 @@ public class MainActivity extends Activity {
             String h = Dtc.hint(c.code);
             if (h != null) p.addView(text(h, 16, Look.DIM));
         }
+        LinearLayout known = panel();
+        known.addView(text("Known recall: G70 3.3T, 2019 to 2022", 19, Look.TEXT));
+        known.addView(text(Dtc.RECALL, 16, Look.DIM));
         LinearLayout p = panel();
         for (Scan.Unit u : s.units.values()) {
             LinearLayout r = new LinearLayout(this);

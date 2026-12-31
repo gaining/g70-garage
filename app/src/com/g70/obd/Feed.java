@@ -321,6 +321,7 @@ public final class Feed {
         List<String> w = lines(new File(DIR, "weight.txt"));
         try { if (!w.isEmpty()) weight = heavy(Integer.parseInt(w.get(0))); } catch (NumberFormatException e) { /* damaged: keep the usual one */ }
         if (!sim) { elm = new Elm(); elm.start(); }
+        watchService(sim);
         Road road = new Road();
         boolean useAdapter = true;
         Rules rules = new Rules();
@@ -386,6 +387,29 @@ public final class Feed {
             }
             Thread.sleep(clients.get() > 0 || l.running && l.pedal > 40 ? 100 : asked ? 200 : recording ? 500 : 1000);      // hard acceleration is timed even when nobody looks
         }
+    }
+
+    /** Looks at the car's own oil record now and then. The head unit's provider needs a while after a cold start. */
+    private static void watchService(final boolean sim) {
+        Thread t = new Thread("service") { @Override public void run() {
+            while (true) try {
+                Thread.sleep(sim ? 2000 : 45000);
+                Service s = sim ? Service.parse("Row: 0 mtn_imat_base=43000, mtn_imat_limit=53000, mtn_imat_unit=1, mtn_mtit_base=20260901, mtn_mtit_limit=20270901") : Service.ask();
+                if (s == null) continue;
+                List<String> l = lines(new File(DIR, Service.FILE));
+                synchronized (care) {
+                    if (care.fromCar(s, l.isEmpty() ? "" : l.get(0))) {
+                        write("care.txt", care.text());
+                        write(Service.FILE, s.key() + "\n");
+                        System.out.println("oil change taken from the car's own record");
+                    }
+                }
+                Thread.sleep(1800000);
+            } catch (IOException e) { System.out.println("service record: " + e);
+            } catch (InterruptedException e) { return; }
+        } };
+        t.setDaemon(true);
+        t.start();
     }
 
     /** Once per engine start: maintenance that is due, and a battery that is much weaker than a week ago. */

@@ -36,12 +36,20 @@ public class LiveTest {
         is("engine off is quiet", run(new Rules(), 0, 30, (a, i) -> { a.running = false; a.coolant = 125; }), "");
 
         Care c = new Care(); int day = 20000; double odo = 48210.4;
-        is("nothing due at first", c.find("oil").due(odo, day), false); is("done", c.command("done oil", odo, day), true); is("left", c.find("oil").kmLeft(odo), 8000);
+        is("nothing due at first", c.find("oil").due(odo, day), false); is("done", c.command("done oil", odo, day), true); is("left", c.find("oil").kmLeft(odo), 10000);
         c.command("last oil -1000", odo, day); is("moved back", c.find("oil").lastKm, 47210); c.command("last oil 10000", odo, day); is("never past today", c.find("oil").lastKm, 48210);
-        is("due by distance", c.find("oil").due(odo + 8000, day), true); is("due by time", c.find("oil").due(odo, day + 365), true); is("not yet", c.find("oil").due(odo + 7000, day + 300), false);
+        is("due by distance", c.find("oil").due(odo + 10000, day), true); is("due by time", c.find("oil").due(odo, day + 365), true); is("not yet", c.find("oil").due(odo + 9000, day + 300), false);
         is("levels need no odometer", c.command("done levels", Double.NaN, day), true); is("levels due", c.find("levels").due(Double.NaN, day + 30), true);
         is("no odometer", c.command("done tires", Double.NaN, day), false); is("unknown item", c.command("done x", odo, day), false); is("silly step", c.command("every oil 999999", odo, day), false); is("junk", c.command("", odo, day), false);
         Care d = new Care(); d.read(Arrays.asList(c.text().split("\n"))); is("saved and read", d.text(), c.text()); d.read(Arrays.asList("oil x 1 2 3", "", "zz 1 2 3 4")); is("damaged lines", d.text(), c.text());
+
+        is("normal swings are quiet", run(new Rules(), 0, 600, (x1, i) -> x1.coolant = 97.5 + 9.5 * Math.sin(i / 12.0)), "");
+        String row = "Row: 0 mtn_imat_base=43000, mtn_imat_limit=53000, mtn_imat_unit=1, mtn_mtit_base=20260901, mtn_mtit_limit=20270901"; Service s1 = Service.parse(row);
+        is("record", s1.key(), "43000 53000 " + java.time.LocalDate.of(2026, 9, 1).toEpochDay() + " " + java.time.LocalDate.of(2027, 9, 1).toEpochDay()); is("with a time", Service.parse(row.replace("20260901", "20260901123000")).key(), s1.key());
+        for (String z : new String[] {"", "No result found.", row.replace("unit=1", "unit=2"), row.replace("53000", "43000"), row.replace("20260901", "NULL"), row.replace("20260901", "20261301"), row.replace("43000", "0"), row.replace("20270901", "0")}) is("not usable: " + z, Service.parse(z), null);
+        Care o = new Care(); is("taken over", o.fromCar(s1, ""), true); is("left by the car's record", o.find("oil").kmLeft(odo) + " " + o.find("oil").everyDays, "4790 365"); is("known as the car's", o.isFromCar(s1.key()), true); is("only once", o.fromCar(s1, s1.key()), false);
+        o.command("done oil", odo, day); is("own entry", o.isFromCar(s1.key()), false); is("own entry stays", o.fromCar(s1, "") + " " + o.find("oil").lastKm, "false 48210");
+        is("the next change is taken", o.fromCar(Service.parse(row.replace("43000", "52900").replace("53000", "62900")), s1.key()) + " " + o.find("oil").lastKm, "true 52900"); is("nothing read", o.fromCar(null, ""), false);
 
         Trip t = new Trip(); t.start(0); Live q = null;
         for (int i = 0; i <= 200; i++) { q = warm(); double s = i / 10.0; q.speed = s < 5 ? 0 : (s - 5) * 20; q.odo = 100 + s / 100; t.step(q, i * 100); }
@@ -93,7 +101,7 @@ public class LiveTest {
         t = new Trip(); t.start(0); q = warm(); for (int k = 0; k <= 50; k++) { q = warm(); q.speed = k * 2.5; t.step(q, k * 125); }
         is("0-60 before 0-100", Math.abs(q.best60 - 4.83) < 0.02 && Math.abs(q.best - 5) < 0.02, true); is("0-60 in the drive line", t.line("w").endsWith("|4.8"), true);
         t.start(0); for (int k = 0; k <= 39; k++) { q = warm(); q.speed = k * 2.5; t.step(q, k * 125); } is("only 0-60", !Double.isNaN(q.best60) && Double.isNaN(q.best), true); is("0-60 round trip", Live.parse(q.line()).line(), q.line());
-        Care miles = new Care(); is("a thousand miles more", miles.command("every oil 1609", 48000, 9), true); is("6,000 mi", Math.round(miles.find("oil").everyKm * Units.MILE / 100) * 100, 6000L);
+        Care miles = new Care(); is("a thousand miles more", miles.command("every oil 1609", 48000, 9), true); is("7,200 mi", Math.round(miles.find("oil").everyKm * Units.MILE / 100) * 100, 7200L);
         miles.command("done oil", 48000, 9); is("a thousand miles back", miles.command("last oil -1609", 48000, 9), true); is("last at", miles.find("oil").lastKm, 46391);
         System.out.println(n - bad + "/" + n + " passed"); if (bad > 0) System.exit(1);
     }

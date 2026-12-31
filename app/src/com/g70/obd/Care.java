@@ -3,7 +3,7 @@ package com.g70.obd;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Maintenance reminders by distance and time. Text form, one per line: id lastKm lastDay everyKm everyDays (last -1: never set). */
+/** Maintenance reminders, starting from Genesis's normal schedule for the G70 3.3T, by distance and time. Text form, one per line: id lastKm lastDay everyKm everyDays (last -1: never set). */
 final class Care {
     static final class Item {
         final String id, name;
@@ -20,14 +20,15 @@ final class Care {
     final List<Item> items = new ArrayList<>();
 
     Care() {
-        items.add(new Item("oil", "Engine oil and filter", 8000, 365));
+        items.add(new Item("oil", "Engine oil and filter", 10000, 365));
         items.add(new Item("levels", "Check oil and coolant by hand", 0, 30));
-        items.add(new Item("tires", "Rotate tires", 12000, 0));
-        items.add(new Item("cabin", "Cabin air filter", 24000, 730));
-        items.add(new Item("air", "Engine air filter", 36000, 0));
-        items.add(new Item("brake", "Brake fluid", 48000, 1095));
-        items.add(new Item("plugs", "Spark plugs", 72000, 0));
-        items.add(new Item("trans", "Transmission fluid", 96000, 0));
+        items.add(new Item("tires", "Rotate tires", 10000, 365));
+        items.add(new Item("cabin", "Cabin air filter", 10000, 365));
+        items.add(new Item("air", "Engine air filter", 40000, 1461));
+        items.add(new Item("hoses", "Check intercooler hoses", 32000, 730));
+        items.add(new Item("brake", "Brake fluid", 78000, 1461));
+        items.add(new Item("plugs", "Spark plugs", 70000, 2557));
+        items.add(new Item("trans", "Transmission fluid (Genesis sets no interval)", 96000, 0));
     }
 
     Item find(String id) { for (Item i : items) if (i.id.equals(id)) return i; return null; }
@@ -42,6 +43,23 @@ final class Care {
                 i.lastKm = a; i.lastDay = b; i.everyKm = c; i.everyDays = d;
             } catch (NumberFormatException e) { /* a damaged line: keep the defaults */ }
         }
+    }
+
+    /**
+     * Takes over the car's own oil record when it is new. "used" is the record taken over before: once used it is left alone, so
+     * a change you enter yourself stays. An older record than your own entry is ignored.
+     */
+    boolean fromCar(Service s, String used) {
+        Item i = find("oil");
+        if (s == null || s.key().equals(used) || i.set() && i.lastKm > s.km) return false;
+        i.lastKm = s.km; i.lastDay = s.day; i.everyKm = s.nextKm - s.km; i.everyDays = s.nextDay - s.day;
+        return true;
+    }
+
+    /** True while the oil reminder is exactly what the car says. */
+    boolean isFromCar(String used) {
+        Item i = find("oil");
+        return i.set() && (i.lastKm + " " + (i.lastKm + i.everyKm) + " " + i.lastDay + " " + (i.lastDay + i.everyDays)).equals(used);
     }
 
     String text() {
