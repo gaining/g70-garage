@@ -142,7 +142,7 @@ The code is in [`Road.java`](app/src/com/g70/obd/Road.java) and [`Obd.java`](app
 | NEMESIS | Tested with 1.18.0 |
 | Screen | 1920x720 |
 
-NEMESIS lets you install it on other Gen5W cars, but nobody has tested that yet.
+It is made for the G70 (model name `ikfl` in NEMESIS). NEMESIS marks it as incompatible on other cars, because the code advice, gear and horsepower are worked out for the G70.
 
 ## Using it
 
