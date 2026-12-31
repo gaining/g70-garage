@@ -38,10 +38,11 @@ An AI can be wrong. Ask a mechanic before paying for expensive repairs.
 - **Metric or imperial:** one switch in Settings changes everything on screen: speed, temperatures, distances, torque and warnings.
 - **Light and dark:** pick one in Settings, or leave it on automatic: dark in the evening or when the head unit says night.
 
+![Trouble codes with advice for the G70](docs/codes.png)
 ![Live gauges](docs/gauges.png)
 ![Boost, estimated horsepower and torque](docs/power.png)
 
-Screenshots use simulated data.
+Screenshots use simulated data and made-up codes.
 
 ## With and without an adapter
 
@@ -137,7 +138,7 @@ The code is in [`Road.java`](app/src/com/g70/obd/Road.java) and [`Obd.java`](app
 | | |
 |---|---|
 | Tested on | 2022 Genesis G70 3.3T, Canadian firmware `IKFL.CAN.0000.V015.012.260507` |
-| NEMESIS | Tested with 1.17.4 |
+| NEMESIS | Tested with 1.18.0 |
 | Screen | 1920x720 |
 
 NEMESIS lets you install it on other Gen5W cars, but nobody has tested that yet.
