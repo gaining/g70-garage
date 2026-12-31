@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""App icon: the engine-light outline over a pulse line. Usage: make_icon.py <res-dir>"""
+"""App icon: the engine-light outline over a pulse line. Usage: make_icon.py <res-dir> <store-icon.png>"""
 import os, sys
 from PIL import Image, ImageDraw
 S = 384
@@ -16,3 +16,5 @@ d.line([(136, 208), (166, 208), (182, 176), (204, 238), (220, 208), (246, 208)],
 for n, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96)):
     p = os.path.join(sys.argv[1], "drawable-" + n); os.makedirs(p, exist_ok=True)
     img.resize((px, px), Image.LANCZOS).save(os.path.join(p, "ic_launcher.png"), optimize=True)
+# For the NEMESIS store and package lists: without the empty edge, so it fills its square
+img.crop((21, 21, S - 21, S - 21)).resize((256, 256), Image.LANCZOS).save(sys.argv[2], optimize=True)

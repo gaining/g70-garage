@@ -4,6 +4,7 @@ id=g70.obd
 name=G70 Garage
 type=application,service
 package-version=@VERSION@
+favicon=icon.png
 short-desc="Live gauges, warnings, trouble codes and maintenance."
 detailed-desc="Engine speed, temperatures, estimated wheel horsepower, warnings, trouble codes in plain words, maintenance and drives. No adapter needed. An ELM327 type Bluetooth OBD adapter adds boost, fuel trims and misfires. It only reads."
 changelog="@CHANGELOG@"

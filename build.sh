@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the G70 Trouble Codes app and its NEMESIS package: dist/trouble-codes-<version>.zip
+# Build the G70 Trouble Codes app and its NEMESIS package: dist/g70-garage-<version>.zip
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -19,7 +19,7 @@ rm -rf "$OUT/pkg" "$OUT/app"
 mkdir -p "$OUT/pkg/app" "$OUT/pkg/svc" "$OUT/pkg/scripts" "$OUT/app/gen" "$OUT/app/classes" "$OUT/app/dex" "$ROOT/dist"
 
 echo "== app"
-python3 "$ROOT/tools/make_icon.py" "$ROOT/app/res"
+python3 "$ROOT/tools/make_icon.py" "$ROOT/app/res" "$OUT/pkg/icon.png"
 "$BT/aapt2" compile --dir "$ROOT/app/res" -o "$OUT/app/res.zip"
 "$BT/aapt2" link -o "$OUT/app/base.apk" -I "$JAR" \
     --manifest "$ROOT/app/AndroidManifest.xml" \
@@ -56,7 +56,7 @@ sed -e "s/@VERSION@/$VERSION/" -e "s/@CHANGELOG@/$CHANGELOG/" \
     "$ROOT/package/NEMESIS.data.in" > "$OUT/pkg/NEMESIS.data"
 cp "$ROOT"/package/svc/*.sh "$OUT/pkg/svc/"
 cp "$ROOT/package/scripts/preun.sh" "$OUT/pkg/scripts/"
-python3 - "$OUT/pkg" "$ROOT/dist/trouble-codes-$VERSION.zip" <<'PY'
+python3 - "$OUT/pkg" "$ROOT/dist/g70-garage-$VERSION.zip" <<'PY'
 import os, re, sys, zipfile
 src, out = sys.argv[1:]
 data = open(os.path.join(src, "NEMESIS.data"), encoding="utf-8").read()

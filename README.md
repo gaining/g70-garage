@@ -146,7 +146,7 @@ NEMESIS lets you install it on other Gen5W cars, but nobody has tested that yet.
 
 ## Using it
 
-1. Download `trouble-codes-<version>.zip` from [Releases](https://github.com/gaining/g70-garage/releases) and install it with NEMESIS while parked.
+1. Download `g70-garage-<version>.zip` from [Releases](https://github.com/gaining/g70-garage/releases) and install it with NEMESIS while parked.
 2. Open **G70 Garage**. The gauges come alive when the engine runs.
 3. Have an adapter? Choose it on the **Car** page. Don't pair it in the head unit's own Bluetooth settings.
 
