@@ -496,7 +496,7 @@ public class MainActivity extends Activity {
                 note.setText(l == null ? "Waiting for the car's readings..." : (l.sim ? "SIMULATED, not your car     " : l.running ? "" : "Engine off     ")
                         + "Gear (estimated) " + (g == 0 ? "--" : "" + g) + "     Pedal " + num(l.pedal, "%.0f") + "%     Brake " + num(l.brake, "%.0f") + (Look.imperial ? "     0-60 mph" : "     0-100 km/h") + " this drive: " + num(quick, "%.1f s"));
             } else if (tab == POWER) livePower(l);
-            else if (tab == HELP) liveHelp(l);
+            else if (tab == HELP) liveHelp();
             else if (tab == CAR && android.os.SystemClock.elapsedRealtime() - rebuilt > 2000 && (!statusText(l).equals(shownStatus) || !adapterText(l).equals(shownAdapter))) { int y = scroll.getScrollY(); show(); scroll.scrollTo(0, y); }
             ui.postDelayed(this, 100);
         }
@@ -673,13 +673,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static final String STOPPING = "Making the report...";
-    private int kind = -1;                  // the problem chosen on the Help page
     private String helpSays, sending;       // an answer to show; the recording on the send screen
     private boolean sure, helpBusy;
     private Share share;
-    private TextView recording;
-    private long recordingSince;
 
     private void endShare() {
         if (share != null) share.close();
@@ -691,7 +687,7 @@ public class MainActivity extends Activity {
         if (helpBusy) return;               // a second press while the first is on its way
         helpBusy = true;
         sure = false;
-        helpSays = c.equals("stop") ? STOPPING : c.startsWith("usb") ? "Copying to the USB drive. Do not unplug it yet." : null;
+        helpSays = c.startsWith("usb") ? "Copying to the USB drive. Do not unplug it yet." : null;
         Link.send("help " + c, ui, new Link.Answer() { @Override public void got(String a) {
             helpBusy = false;
             helpSays = a == null ? "The app's service did not answer. Try again in a moment." : a.equals("ok") ? null : a;
@@ -704,38 +700,21 @@ public class MainActivity extends Activity {
 
     private static String when(String name) { return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new java.util.Date(Recorder.time(name))); }
 
-    /** Records what the car does while something is wrong, for the owner to show to an AI. */
+    /** The logs of each drive, for the owner to show to an AI. */
     private void help() {
-        recording = null;
         if (sending != null) { sendPage(); return; }
         if (helpSays != null) line(helpSays, 18, Look.AMBER);
-        if (STOPPING.equals(helpSays)) return;
-        List<String> now = read("help.now");
-        String[] n = now.isEmpty() ? new String[0] : now.get(0).split("\\|");
-        if (n.length == 3) { recordingPage(n); return; }
         line("Something wrong with the car?", 22, Look.TEXT);
-        line("Record a normal drive, then let an AI help you work out what it could be. What is the problem?", 17, Look.DIM);
-        LinearLayout r = new LinearLayout(this);
-        for (int i = 0; i < Recorder.AUTO; i++) {
-            final int k = i;
-            Button b = button(Recorder.KINDS[i], new View.OnClickListener() { @Override public void onClick(View v) { kind = k; sure = false; redraw(); } });
-            if (i == kind) b.setTextColor(Look.ACCENT);
-            r.addView(b);
-        }
-        add(r);
-        Button go = button("Start recording", helps("start " + kind));
-        go.setEnabled(kind >= 0);
-        go.setTextColor(kind >= 0 ? Look.GREEN : Look.DIM);
-        add(go);
-        line("Drive gently. Do not push the car to make it happen. If the check engine light keeps flashing or the engine overheats, stop as soon as it is safe.", 16, Look.AMBER);
-        if (!chosen()) line("Without an OBD adapter the recording has no misfires, boost or fuel readings. See Car.", 15, Look.DIM);
+        line("Drive as usual and switch the engine off. Then tap Send to AI next to that drive, and an AI can help you work out what it could be.", 17, Look.DIM);
+        line("If the check engine light keeps flashing or the engine overheats, stop as soon as it is safe.", 16, Look.AMBER);
+        if (!chosen()) line("Without an OBD adapter the logs have no misfires, boost or fuel readings. See Car.", 15, Look.DIM);
         final boolean off = new File(DIR, "no-logs").exists();
         List<String> all = Feed.recordings(DIR);
         Button self = button(off ? "Log every drive: off" : "Log every drive: on", helps(off ? "auto on" : "auto off"));
         if (all.isEmpty()) {
             line("Logs", 20, Look.TEXT);
             add(self);
-            line(off ? "Only what you record yourself is kept." : "Each drive is saved here when you switch the engine off, and kept for 7 days.", 17, Look.DIM);
+            line(off ? "New drives are not saved. Turn this on to have something to send to an AI." : "Each drive is saved here when you switch the engine off, and kept for 7 days.", 17, Look.DIM);
             return;
         }
         Button clear = button(sure ? "Tap again to delete " + (all.size() == 1 ? "it" : "all " + all.size()) : "Clear logs", new View.OnClickListener() { @Override public void onClick(View v) {
@@ -762,36 +741,13 @@ public class MainActivity extends Activity {
             x.addView(button("Save to USB", helps("usb " + s)));
             p.addView(x);
         }
-        line("These use " + Math.max(1, size >> 10) + " KB. Drives are kept for 7 days, and the newest 5 that you record yourself stay longer. Older ones are deleted by themselves. Clearing does not touch the Drives page, trouble codes or maintenance.", 15, Look.DIM);
+        line("These use " + Math.max(1, size >> 10) + " KB. Drives are kept for 7 days, then deleted. Clearing does not touch the Drives page, trouble codes or maintenance.", 15, Look.DIM);
     }
 
-    private void recordingPage(String[] n) {
-        try { recordingSince = Long.parseLong(n[0]); } catch (NumberFormatException e) { recordingSince = System.currentTimeMillis(); }
-        recording = text("", 24, Look.RED);
-        add(recording);
-        line("Drive normally. You can use other apps meanwhile. Come back here to stop.", 17, Look.DIM);
-        LinearLayout r = new LinearLayout(this);
-        Button m = button("It just happened" + (n[2].equals("0") ? "" : "  (" + n[2] + ")"), helps("mark"));
-        m.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
-        r.addView(m, new LinearLayout.LayoutParams(dp(520), dp(130)));
-        Button s = button("Stop", helps("stop"));
-        s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
-        r.addView(s, new LinearLayout.LayoutParams(dp(240), dp(130)));
-        add(r);
-        line("Press \"It just happened\" when you feel the problem, only if it is safe, or ask a passenger.", 17, Look.DIM);
-        line("If the check engine light keeps flashing or the engine overheats, stop as soon as it is safe.", 16, Look.AMBER);
-        liveHelp(link == null ? null : link.latest);
-    }
-
-    private void liveHelp(Live l) {
+    private void liveHelp() {
         if (share != null && share.opened && phone != null) { phone.setText("Your phone has opened the page."); phone.setTextColor(Look.GREEN); }
-        if (recording == null) return;
-        long s = Math.max(0, (System.currentTimeMillis() - recordingSince) / 1000);
-        recording.setText("Recording  " + Report.clock(s) + (l == null ? "" : !l.running ? "     waiting for the engine" : l.adapter == Elm.LIVE ? "     with adapter" : ""));
-        if (s % 3 == 0 && s != checked) { checked = s; if (!new File(DIR, "help.now").exists() && !helpBusy) redraw(); }      // it stopped by itself
     }
 
-    private long checked;
     private TextView phone;
 
     /** The head unit's own Wi-Fi address, or null. Never the mobile network or the car's internal one. */

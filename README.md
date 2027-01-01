@@ -12,7 +12,7 @@ It is a package for [NEMESIS](https://github.com/xwtk/hmg_nemesis), the root int
 
 ## Get help from an AI
 
-1. **Drive.** Every drive is logged by itself. If something feels wrong, choose the problem on the **Help** page, start a recording and tap **It just happened** when you feel it, if it is safe.
+1. **Drive.** Every drive is logged by itself and saved on the **Help** page when you switch the engine off.
 2. **Scan.** Tap **Send to AI** next to a log and point your phone's camera at the code. The phone must be on the same Wi-Fi as the car, or the car on the phone's hotspot.
 3. **Paste.** Add what you noticed, copy the report and paste it into ChatGPT, Claude, Gemini, Copilot or another AI app.
 

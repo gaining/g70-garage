@@ -36,7 +36,7 @@ final class Elm extends Thread {
         return name != null && name.toLowerCase(Locale.US).matches(".*(obd|elm ?327|v-?link|vgate|icar|veepeak|konnwei|viecar|scan ?tool).*");
     }
 
-    /** Adds the adapter's readings. Called by the feed's loop; on is the user's setting, watched whether the app is open, recording whether the Help page is recording. */
+    /** Adds the adapter's readings. Called by the feed's loop; on is the user's setting, watched whether the app is open, recording whether this drive is being logged. */
     void fill(Live l, long now, boolean on, boolean watched, boolean recording) {
         if (!l.running) runningSince = 0; else if (runningSince == 0) runningSince = now;
         on &= new File(Feed.DIR, FILE).exists();

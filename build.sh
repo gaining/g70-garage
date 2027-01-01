@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.8.0
-VERSION_CODE=19
-CHANGELOG="G70 code help, oil change read from the car, calmer warnings"
+VERSION=3.9.0
+VERSION_CODE=20
+CHANGELOG="Simpler Help page: just your drives, ready to send to an AI"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}

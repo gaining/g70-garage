@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A recording of one drive, made by itself or asked for on the Help page: one line a second while the engine runs, plus
+ * A recording of one drive, made by itself: one line a second while the engine runs, plus
  * what happened when.
  * It only makes the text; the feed writes it to storage every few seconds, because switching the car off cuts the power.
  * No Android, so it can be tested on a PC.

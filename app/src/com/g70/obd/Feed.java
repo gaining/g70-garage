@@ -39,7 +39,6 @@ public final class Feed {
     private static final Care care = new Care();
     private static final Object help = new Object();
     private static final int SHORTEST = 60;
-    private static boolean auto;                    // the recording started by itself; under the help lock
     private static Recorder recorder;               // under the help lock
     private static Dtc dtc;
 
@@ -105,7 +104,7 @@ public final class Feed {
 
     private static int heavy(int kg) { return Math.max(1200, Math.min(2600, kg)); }
 
-    private static final String REC = "help.rec", NOW = "help.now";
+    private static final String REC = "help.rec", NOW = "help.now";        // NOW is left over from versions before 3.9.0
 
     static long size(File dir, String name) { return new File(dir, name + ".txt").length() + new File(dir, name + ".csv").length(); }
 
@@ -116,7 +115,7 @@ public final class Feed {
         for (String s : Recorder.old(all, sizes, System.currentTimeMillis())) drop(s);
     }
 
-    /** The names of finished recordings without their ending, newest first: help- was asked for, drive- was automatic. */
+    /** The names of finished recordings without their ending, newest first: drive- is automatic, help- was asked for in versions before 3.9.0. */
     static List<String> recordings(File dir) {
         List<String> l = new ArrayList<>();
         String[] n = dir.list();
@@ -170,25 +169,8 @@ public final class Feed {
         if (s.equals("usb all")) return usb(recordings(DIR));
         if (s.matches("usb (help|drive)-[0-9]{10,}")) return usb(java.util.Collections.singletonList(s.substring(4)));
         synchronized (help) {
-            if (s.matches("start [0-5]")) {
-                if (recorder != null && !auto) return "ok";
-                if (recorder != null) stop("the owner started another recording");
-                if (DIR.getUsableSpace() < 20 << 20) return "The head unit's storage is almost full. Clear old recordings first.";
-                long wall = System.currentTimeMillis();
-                new File(DIR, REC).delete();
-                auto = false;
-                recorder = new Recorder(s.charAt(6) - '0', wall, SystemClock.elapsedRealtime());
-                save();
-                write(NOW, wall + "|" + s.charAt(6) + "|0\n");
-            } else if (s.equals("mark") && recorder != null && !auto) {
-                int n = recorder.mark(SystemClock.elapsedRealtime());
-                save();
-                String[] k = lines(new File(DIR, NOW)).get(0).split("\\|");
-                write(NOW, k[0] + "|" + k[1] + "|" + n + "\n");
-            } else if (s.equals("mark") && recorder != null) recorder.mark(SystemClock.elapsedRealtime());
-            else if (s.equals("stop") && recorder != null && !auto) stop("the owner stopped it");
-            else if (s.equals("auto on")) new File(DIR, "no-logs").delete();
-            else if (s.equals("auto off")) { write("no-logs", ""); if (recorder != null && auto) stop("the owner turned automatic logs off"); }
+            if (s.equals("auto on")) new File(DIR, "no-logs").delete();
+            else if (s.equals("auto off")) { write("no-logs", ""); if (recorder != null) stop("the owner turned automatic logs off"); }
             else if (s.equals("clear")) for (String n : recordings(DIR)) drop(n);
         }
         return "ok";
@@ -198,7 +180,6 @@ public final class Feed {
     private static void startAuto(long now) throws IOException {
         if (recorder != null || new File(DIR, "no-logs").exists() || DIR.getUsableSpace() < 50 << 20) return;
         new File(DIR, REC).delete();
-        auto = true;
         recorder = new Recorder(Recorder.AUTO, System.currentTimeMillis(), now);
     }
 
@@ -345,9 +326,9 @@ public final class Feed {
             Live l = new Live();
             src.read(l, slow);
             if (slow) useAdapter = !new File(DIR, "no-adapter").exists();
-            boolean recording, asked;
-            synchronized (help) { recording = recorder != null; asked = recording && !auto; }
-            if (elm != null) elm.fill(l, now, useAdapter, clients.get() > 0 || asked, recording);
+            boolean recording;
+            synchronized (help) { recording = recorder != null; }
+            if (elm != null) elm.fill(l, now, useAdapter, clients.get() > 0, recording);
             l.weight = weight;
             l.roadHp = l.running ? road.step(l.speed, l.brake, weight, now, l.rpm) : Double.NaN;
             if (!Double.isNaN(l.roadHp)) l.roadTorque = Obd.torqueFrom(l.roadHp, road.rpm);
@@ -373,9 +354,9 @@ public final class Feed {
                 if (recorder != null) try {
                     recorder.step(l, now);
                     String why = recorder.over(now);
-                    if (why == null && auto && !driving) why = "the engine was switched off";
+                    if (why == null && !driving) why = "the engine was switched off";
                     if (why != null) stop(why);
-                    else if (now >= helpAt) { helpAt = now + (auto ? 15000 : 5000); save(); }
+                    else if (now >= helpAt) { helpAt = now + 15000; save(); }
                 } catch (IOException e) { System.out.println("recording: " + e); }
             }
             for (Rules.Alert x : rules.step(l, now)) warn(x);
@@ -385,7 +366,7 @@ public final class Feed {
                 Rules.Alert x = newCodes(Scan.parse(lines(scan)), dtc);
                 if (x != null) warn(x);
             }
-            Thread.sleep(clients.get() > 0 || l.running && l.pedal > 40 ? 100 : asked ? 200 : recording ? 500 : 1000);      // hard acceleration is timed even when nobody looks
+            Thread.sleep(clients.get() > 0 || l.running && l.pedal > 40 ? 100 : recording ? 500 : 1000);      // hard acceleration is timed even when nobody looks
         }
     }
 
