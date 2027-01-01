@@ -19,7 +19,7 @@ It is a package for [NEMESIS](https://github.com/xwtk/hmg_nemesis), the root int
 The report contains:
 
 - trouble codes with their meaning, and codes from earlier checks
-- the readings from the drive, and the moments you marked
+- the readings from the drive
 - warnings the app gave
 - with an adapter: boost, fuel trims and misfires per cylinder
 
