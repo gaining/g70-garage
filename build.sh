@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-VERSION=3.9.0
-VERSION_CODE=20
-CHANGELOG="Simpler Help page: just your drives, ready to send to an AI"
+VERSION=3.9.1
+VERSION_CODE=21
+CHANGELOG="Works with newer G70s too (2025 and up), simpler Help page"
 
 SDK=${ANDROID_SDK:-$HOME/Android/Sdk}
 BT=${BUILD_TOOLS:-$SDK/build-tools/35.0.1}

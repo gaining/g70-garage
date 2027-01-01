@@ -8,8 +8,8 @@ favicon=icon.png
 short-desc="Live gauges, warnings, trouble codes and maintenance."
 detailed-desc="Engine speed, temperatures, estimated wheel horsepower, warnings, trouble codes in plain words, maintenance and drives. No adapter needed. An ELM327 type Bluetooth OBD adapter adds boost, fuel trims and misfires. It only reads."
 changelog="@CHANGELOG@"
-os=IKFL.*S5W_M*,IKFL.*.0000.V*
-models=ikfl_*
+os=IK*S5W_*,IK*.0000.V*
+models=ik*
 preuninstall=scripts/preun.sh
 
 [app.0]

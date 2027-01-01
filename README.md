@@ -139,6 +139,7 @@ The code is in [`Road.java`](app/src/com/g70/obd/Road.java) and [`Obd.java`](app
 | | |
 |---|---|
 | Tested on | 2022 Genesis G70 3.3T, Canadian firmware `IKFL.CAN.0000.V015.012.260507` |
+| Also reported working | 2024 to 2026 G70, by their owners |
 | NEMESIS | Tested with 1.18.0 |
 | Screen | 1920x720 |
 
